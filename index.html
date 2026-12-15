@@ -686,14 +686,19 @@
               <div class="w-11 h-11 rounded-xl bg-emerald-50 text-matcha flex items-center justify-center">
                 <i data-lucide="puzzle" class="w-6 h-6"></i>
               </div>
-              <h2 class="text-lg font-bold text-slate-900">3. Hoàn thiện cấu tạo chữ</h2>
-              <p class="text-xs sm:text-sm text-slate-600">Nhìn từ ví dụ khuyết 1 chữ (vd: <span class="font-jp font-bold">血？</span>) và ô chữ điền tĩnh để ghép mảnh khuyết hoặc tự ghép toàn bộ cấu tạo chữ bằng bấm hoặc kéo thả!</p>
+              <h2 class="text-lg font-bold text-slate-900">3. Kết cấu chữ Hán</h2>
+              <p class="text-xs sm:text-sm text-slate-600">Ghép các bộ phận chữ Hán bằng cách bấm hoặc kéo thả vào khung ô chữ điền.</p>
               <div class="pt-1">
-                <label class="block text-xs font-semibold text-slate-500 mb-1">Chế độ chơi:</label>
-                <select id="radical-mode-select" class="w-full text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-medium text-slate-800 focus:outline-none">
-                  <option value="basic">Cơ bản: Khuyết 1 mảnh ghép (có sẵn nét còn lại)</option>
-                  <option value="advanced">Nâng cao: Tự ghép toàn bộ cấu tạo (Bấm / Kéo thả)</option>
-                </select>
+                <label class="block text-xs font-semibold text-slate-500 mb-1.5">Độ khó:</label>
+                <input type="hidden" id="radical-mode-select" value="easy" />
+                <div id="radical-diff-pills" class="flex flex-wrap gap-1.5">
+                  <button type="button" data-diff="easy" class="rad-diff-pill px-2.5 py-1.5 rounded-xl text-xs font-bold border transition bg-matcha text-white border-matcha shadow-2xs">Dễ</button>
+                  <button type="button" data-diff="medium" class="rad-diff-pill px-2.5 py-1.5 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">Trung bình</button>
+                  <button type="button" data-diff="harder" class="rad-diff-pill px-2.5 py-1.5 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">Hơi khó</button>
+                  <button type="button" data-diff="hard" class="rad-diff-pill px-2.5 py-1.5 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">Khó</button>
+                  <button type="button" data-diff="extreme" class="rad-diff-pill px-2.5 py-1.5 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">Siêu khó</button>
+                  <button type="button" data-diff="ultra" class="rad-diff-pill px-2.5 py-1.5 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">Siêu siêu khó</button>
+                </div>
               </div>
             </div>
             <button id="btn-start-radical" class="w-full py-2.5 rounded-xl bg-matcha hover:bg-emerald-800 text-white font-semibold text-sm transition shadow-sm">
@@ -4060,6 +4065,29 @@
     }
 
     // ---- GAME 3: KANJIVG VISUAL RADICAL PUZZLE (CƠ BẢN & NÂNG CAO BẤM / KÉO THẢ) ----
+    const JP_PRAISE_LIST = [
+      'すごい！', 'やったね！', '大正解！', 'バッチリ！', '素晴らしい！',
+      '完璧！', 'よくできた！', 'さすが！', 'お見事！', 'いい感じ！'
+    ];
+    function pickJpPraise() {
+      return JP_PRAISE_LIST[Math.floor(Math.random() * JP_PRAISE_LIST.length)];
+    }
+
+    const STOP_ATOMIC_ELEMENTS = new Set([
+      '口','日','月','目','田','白','古','言','木','心','忄','氵','亻','扌','艹','糸','金','食','貝','見','頁',
+      '車','馬','門','雨','火','灬','土','王','女','子','山','石','竹','米','衣','衤','示','礻','⻌','辶','彳',
+      '广','疒','宀','穴','囗','力','刀','刂','寸','身','耳','足','手','水','牛','犬','犭','羊','鳥','隹','魚',
+      '虫','舟','弓','斤','戈','攵','欠','殳','立','生','青','寺','反','包','皮','民','令','要','各','原','相',
+      '且','谷','兆','化','度','正','舌','申','直','争','平','単','尚','元','由','艮','早','豆','象','則','里',
+      '黄','求','少','束','責','売','周','祭','比','泉','尺','今','列','炎','其','長','合','交','制','林','主',
+      '巻','系','共','分','志','会','可','成','占','十','八','人','大','小','中','工','干','已','己','巳','尸',
+      '戸','厂','勹','匕','又','寸','夕','夂','彡','巾','廴','廾','弋','彐','川','巛','广','方','斤','欠','止',
+      '歹','比','毛','氏','气','片','牙','瓦','甘','用','疋','癶','皮','皿','矢','禾','穴','竹','缶','网','罒',
+      '羽','老','而','耒','肉','⺼','臣','自','至','臼','舌','舟','艮','色','虍','血','行','西','襾','角','谷',
+      '豆','豕','貝','赤','走','身','辛','辰','邑','阝','酉','釆','里','長','門','阜','隶','隹','雨','青','非',
+      '面','革','音','頁','風','飛','食','首','香','馬','骨','高','鬼','魚','鳥','鹿','麦','麻','黄','黒','歯','齒'
+    ]);
+
     const KANJIVG_PARTS_CACHE = new Map();
 
     // Semantic Radical Info Dictionary (omits non-characteristic/stroke-only radicals like Chủ, Đầu, Cổn, Nhất, Thập...)
@@ -4697,8 +4725,55 @@
       return `Cấu trúc kết hợp (${parts.length} phần)`;
     }
 
+    // Single-body / pictogram / intertwined Kanji that must NEVER be split into puzzle pieces
+    const INDIVISIBLE_KANJI_SET = new Set([
+      '飛','身','干','曲','豆','米','面','角','示','用','皮','欠',
+      '事','東','重','乗','垂','両','再','世','申','由','甲','中','串','央','史','丈','丸','久','予',
+      '互','井','亜','円','冊','凸','凹','北','半','卑','卵','及','向','夫','失','年','引','弟','弗',
+      '必','成','我','承','更','末','未','本','来','束','果','業','母','民','永','求','為','無','片',
+      '牙','率','甘','甚','甫','直','真','粛','肉','臣','舞','良','色','虫','血','行','表','西','象',
+      '赤','走','足','車','辛','金','長','門','雨','非','革','音','風','食','首','香','馬','骨','高',
+      '鬼','魚','鳥','鹿','麦','麻','黄','黒','歯','齒','龍','亀','人','大','小','口','日','月','目',
+      '木','水','火','土','山','川','田','力','女','子','心','手','耳','石','竹','糸','貝','見','言',
+      '衣','立','生','白','自','止','寸','方','文','父','牛','犬','羊','舟','弓','斤','戈','矢','羽',
+      '皿','穴','王','玉','舌','谷','里','青','一','二','三','四','五','六','七','八','九','十','百','千','万'
+    ]);
+
+    const ENCLOSURE_ELEMENTS = new Set([
+      '囗','門','⻌','辶','廴','广','疒','宀','穴','勹','匚','尸','戸','走','鬼','气','弋','戈','冂','凵','虍'
+    ]);
+    const ENCLOSURE_POSITIONS = new Set(['nyo','tare','kamae','surround','nyoc']);
+
+    function hasInvalidIntertwinedOverlap(partsList) {
+      for (let i = 0; i < partsList.length; i++) {
+        for (let j = i + 1; j < partsList.length; j++) {
+          const a = partsList[i], b = partsList[j];
+          const isEnc = ENCLOSURE_POSITIONS.has(a.position) || ENCLOSURE_POSITIONS.has(b.position)
+            || ENCLOSURE_ELEMENTS.has(a.element) || ENCLOSURE_ELEMENTS.has(b.element);
+          if (isEnc) continue;
+          const x1 = Math.max(a.bbox.x, b.bbox.x);
+          const y1 = Math.max(a.bbox.y, b.bbox.y);
+          const x2 = Math.min(a.bbox.x + a.bbox.width, b.bbox.x + b.bbox.width);
+          const y2 = Math.min(a.bbox.y + a.bbox.height, b.bbox.y + b.bbox.height);
+          if (x2 > x1 && y2 > y1) {
+            const interArea = (x2 - x1) * (y2 - y1);
+            const minArea = Math.max(1, Math.min(a.bbox.width * a.bbox.height, b.bbox.width * b.bbox.height));
+            if (interArea / minArea > 0.58) return true;
+          }
+        }
+      }
+      return false;
+    }
+
     async function fetchKanjiVGParts(ch) {
       if (KANJIVG_PARTS_CACHE.has(ch)) return KANJIVG_PARTS_CACHE.get(ch);
+      // Reject known indivisible/pictogram Kanji or N3 Kanji marked Độc thể / Tượng hình (no '+' in comp)
+      const n3Meta = KANJI_MAP[ch];
+      if (INDIVISIBLE_KANJI_SET.has(ch) || (n3Meta && n3Meta.comp && !n3Meta.comp.includes('+'))) {
+        KANJIVG_PARTS_CACHE.set(ch, null);
+        return null;
+      }
+
       const hex = ch.codePointAt(0).toString(16).padStart(5, '0');
       const url = `https://cdn.jsdelivr.net/gh/KanjiVG/kanjivg@master/kanji/${hex}.svg`;
       try {
@@ -4712,19 +4787,29 @@
         let rootG = [...strokeRoot.children].find(el => el.tagName.toLowerCase() === 'g');
         if (!rootG) { KANJIVG_PARTS_CACHE.set(ch, null); return null; }
 
-        let childGs = [...rootG.children].filter(el => el.tagName.toLowerCase() === 'g');
-        if (childGs.length === 1) {
-          const innerGs = [...childGs[0].children].filter(el => el.tagName.toLowerCase() === 'g');
-          if (innerGs.length >= 2) childGs = innerGs;
-        }
-        if (childGs.length < 2) {
+        const totalRootStrokes = rootG.querySelectorAll('path').length;
+        if (totalRootStrokes < 4) {
           KANJIVG_PARTS_CACHE.set(ch, null);
           return null;
         }
 
-        const directPaths = [...rootG.children]
+        // Reject if rootG has loose direct <path> strokes outside child <g> components (e.g. 飛, 事, 東, 重...)
+        let directPaths = [...rootG.children]
           .filter(el => el.tagName.toLowerCase() === 'path')
           .map(p => p.getAttribute('d')).filter(Boolean);
+
+        let childGs = [...rootG.children].filter(el => el.tagName.toLowerCase() === 'g');
+        if (childGs.length === 1 && directPaths.length === 0) {
+          const innerDirect = [...childGs[0].children].filter(el => el.tagName.toLowerCase() === 'path');
+          const innerGs = [...childGs[0].children].filter(el => el.tagName.toLowerCase() === 'g');
+          if (innerGs.length >= 2 && innerDirect.length === 0) {
+            childGs = innerGs;
+          }
+        }
+        if (childGs.length < 2 || directPaths.length > 0) {
+          KANJIVG_PARTS_CACHE.set(ch, null);
+          return null;
+        }
 
         const parts = childGs.map((g, idx) => {
           const paths = [...g.querySelectorAll('path')].map(p => p.getAttribute('d')).filter(Boolean);
@@ -4734,12 +4819,82 @@
           return { idx, element, position, paths, bbox, strokes: paths.length };
         }).filter(p => p.paths.length > 0);
 
-        if (parts.length < 2) {
+        const sumStrokes = parts.reduce((s, p) => s + p.strokes, 0);
+        // Require 100% stroke coverage, >= 2 strokes per piece, and clean non-intertwined geometry
+        if (
+          parts.length < 2 ||
+          sumStrokes !== totalRootStrokes ||
+          parts.some(p => p.strokes < 2) ||
+          hasInvalidIntertwinedOverlap(parts)
+        ) {
           KANJIVG_PARTS_CACHE.set(ch, null);
           return null;
         }
 
-        const parsed = { ch, parts, directPaths, structureLabel: detectKanjiStructure(parts) };
+        // Build binaryParts (strictly 2 basic top-level parts, e.g. 謝 = 言 + 射, 湖 = 氵 + 胡)
+        let binaryParts = parts;
+        if (parts.length > 2) {
+          const mergedPaths = parts.slice(1).flatMap(p => p.paths);
+          const mergedBbox = measurePathsBBox(mergedPaths);
+          binaryParts = [
+            parts[0],
+            {
+              idx: 1,
+              element: parts.slice(1).map(p => p.element).filter(Boolean).join(''),
+              position: parts[1].position || 'right',
+              paths: mergedPaths,
+              bbox: mergedBbox,
+              strokes: mergedPaths.length
+            }
+          ];
+        }
+
+        // Build atomicParts (expand composite sub-groups into leaf components, e.g. 湖 = 氵 + 古 + 月, 謝 = 言 + 身 + 寸)
+        const collectAtomicGs = (gEl, depth = 0) => {
+          const elName = gEl.getAttribute('kvg:element') || gEl.getAttribute('kvg:original') || '';
+          const subGs = [...gEl.children].filter(el => el.tagName.toLowerCase() === 'g');
+          const ownPaths = [...gEl.children].filter(el => el.tagName.toLowerCase() === 'path');
+          if (depth >= 2 || subGs.length < 2 || ownPaths.length > 0 || (elName && STOP_ATOMIC_ELEMENTS.has(elName))) {
+            return [gEl];
+          }
+          const validSubs = subGs.filter(sg => sg.querySelectorAll('path').length >= 2);
+          if (validSubs.length !== subGs.length || validSubs.length < 2) return [gEl];
+          const totalG = gEl.querySelectorAll('path').length;
+          const sumSub = validSubs.reduce((s, sg) => s + sg.querySelectorAll('path').length, 0);
+          if (sumSub !== totalG) return [gEl];
+          const expanded = [];
+          validSubs.forEach(sg => expanded.push(...collectAtomicGs(sg, depth + 1)));
+          return expanded.length <= 5 ? expanded : [gEl];
+        };
+
+        const atomicGs = [];
+        childGs.forEach(cg => atomicGs.push(...collectAtomicGs(cg, 0)));
+        let atomicParts = atomicGs.map((g, idx) => {
+          const paths = [...g.querySelectorAll('path')].map(p => p.getAttribute('d')).filter(Boolean);
+          const element = g.getAttribute('kvg:element') || g.getAttribute('kvg:original') || '';
+          const position = g.getAttribute('kvg:position') || '';
+          const bbox = paths.length ? measurePathsBBox(paths) : { x: 20, y: 20, width: 40, height: 40 };
+          return { idx, element, position, paths, bbox, strokes: paths.length };
+        }).filter(p => p.paths.length > 0);
+        const atomicSum = atomicParts.reduce((s, p) => s + p.strokes, 0);
+        if (
+          atomicParts.length < 2 ||
+          atomicParts.length > 5 ||
+          atomicSum !== totalRootStrokes ||
+          atomicParts.some(p => p.strokes < 2) ||
+          hasInvalidIntertwinedOverlap(atomicParts)
+        ) {
+          atomicParts = parts;
+        }
+
+        const parsed = {
+          ch,
+          parts,
+          binaryParts,
+          atomicParts,
+          directPaths: [],
+          structureLabel: detectKanjiStructure(parts)
+        };
         KANJIVG_PARTS_CACHE.set(ch, parsed);
         return parsed;
       } catch (_) {
@@ -4814,46 +4969,58 @@
         </div>`;
     }
 
-    function renderAdvancedWireframeBox(parsed) {
+    function renderMaskedMultiFurigana(word, reading, maskKanjiSet) {
+      const maskedChars = [...word].map(ch =>
+        maskKanjiSet.has(ch) ? '<span class="text-vermilion font-black mx-0.5">？</span>' : esc(ch)
+      ).join('');
+      return reading
+        ? `<ruby class="font-jp">${maskedChars}<rt class="text-xs sm:text-sm font-bold text-indigoJp/80">${esc(reading)}</rt></ruby>`
+        : `<span class="font-jp">${maskedChars}</span>`;
+    }
+
+    function renderAdvancedWireframeBox(boxObj, kIdx = 0, isMulti = false, hideWireframe = false) {
       const slotColors = [
-        { fill: 'rgba(27, 54, 93, 0.055)', stroke: '#1B365D', text: '#1B365D' },
-        { fill: 'rgba(200, 75, 49, 0.055)', stroke: '#C84B31', text: '#C84B31' },
-        { fill: 'rgba(45, 125, 95, 0.06)', stroke: '#2D7D5F', text: '#2D7D5F' }
+        { fill: 'rgba(27, 54, 93, 0.055)', stroke: '#1B365D' },
+        { fill: 'rgba(200, 75, 49, 0.055)', stroke: '#C84B31' },
+        { fill: 'rgba(45, 125, 95, 0.06)', stroke: '#2D7D5F' },
+        { fill: 'rgba(124, 58, 237, 0.055)', stroke: '#7C3AED' }
       ];
-      const slotsHtml = parsed.parts.map((p, i) => {
+      const slotsHtml = boxObj.parts.map((p, i) => {
         const b = p.bbox;
         const pad = 2.5;
         const rx = Math.max(4, b.x - pad);
         const ry = Math.max(4, b.y - pad);
         const rw = Math.min(105 - rx, b.width + pad * 2);
         const rh = Math.min(105 - ry, b.height + pad * 2);
-        const cx = (rx + rw / 2).toFixed(1);
-        const cy = (ry + rh / 2 + 4.8).toFixed(1);
         const col = slotColors[i % slotColors.length];
         return `
-          <g id="adv-slot-box-${i}" data-slot-idx="${i}" style="transition: opacity 260ms ease;">
+          ${hideWireframe ? '' : `
+          <g id="adv-slot-box-${kIdx}-${i}" data-k-idx="${kIdx}" data-slot-idx="${i}" style="transition: opacity 260ms ease;">
             <rect class="adv-slot-rect" x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${rw.toFixed(1)}" height="${rh.toFixed(1)}" rx="6"
               fill="${col.fill}" stroke="${col.stroke}" stroke-width="1.6" stroke-dasharray="3.5 2.5" style="transition: fill 180ms ease, stroke-width 180ms ease;" />
-
-          </g>
-          <g id="adv-slot-strokes-${i}" fill="none" stroke="#C84B31" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0; transition: opacity 180ms ease;">
+          </g>`}
+          <g id="adv-slot-strokes-${kIdx}-${i}" fill="none" stroke="#C84B31" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0; transition: opacity 180ms ease;">
             ${p.paths.map(d => `<path class="rad-missing-path" d="${d}" />`).join('')}
           </g>`;
       }).join('');
 
-      const directHtml = parsed.directPaths.length
-        ? `<g id="adv-direct-strokes" fill="none" stroke="#1B365D" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0; transition: opacity 250ms ease;">${parsed.directPaths.map(d => `<path d="${d}" />`).join('')}</g>`
+      const directHtml = (boxObj.directPaths || []).length
+        ? `<g id="adv-direct-strokes-${kIdx}" fill="none" stroke="#1B365D" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0; transition: opacity 250ms ease;">${boxObj.directPaths.map(d => `<path d="${d}" />`).join('')}</g>`
         : '';
 
+      const sizeCls = isMulti ? 'w-36 h-36 sm:w-44 sm:h-44' : 'w-44 h-44 sm:w-52 sm:h-52';
       return `
-        <div id="rad-puzzle-frame" class="w-44 h-44 sm:w-52 sm:h-52 mx-auto bg-white rounded-3xl border-2 border-indigoJp/20 shadow-md relative flex items-center justify-center transition-all duration-300">
-          <svg id="rad-puzzle-svg" viewBox="0 0 109 109" class="w-full h-full p-2.5">
-            <rect x="4" y="4" width="101" height="101" rx="8" fill="none" stroke="#E2E8F0" stroke-width="1" />
-            <line x1="54.5" y1="4" x2="54.5" y2="105" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3.5 3.5" />
-            <line x1="4" y1="54.5" x2="105" y2="54.5" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3.5 3.5" />
-            ${slotsHtml}
-            ${directHtml}
-          </svg>
+        <div class="flex flex-col items-center gap-1.5">
+          <div id="rad-puzzle-frame-${kIdx}" class="${sizeCls} bg-white rounded-3xl border-2 border-indigoJp/20 shadow-md relative flex items-center justify-center transition-all duration-300">
+            <svg id="rad-puzzle-svg-${kIdx}" viewBox="0 0 109 109" class="w-full h-full p-2.5">
+              <rect x="4" y="4" width="101" height="101" rx="8" fill="none" stroke="#E2E8F0" stroke-width="1" />
+              <line x1="54.5" y1="4" x2="54.5" y2="105" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3.5 3.5" />
+              <line x1="4" y1="54.5" x2="105" y2="54.5" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3.5 3.5" />
+              ${slotsHtml}
+              ${directHtml}
+            </svg>
+          </div>
+          ${isMulti ? `<span class="text-[11px] font-bold text-slate-400">Chữ #${kIdx + 1}</span>` : ''}
         </div>`;
     }
 
@@ -4942,48 +5109,67 @@
       flySvgPieceToTarget(optSvg.getBoundingClientRect(), puzzleSvg, missingPart, finishReveal, 500);
     }
 
-    // ---- ADVANCED MODE: TAP-TO-FLY & POINTER DRAG-AND-DROP BUILDER ----
+    // ---- MULTI-LEVEL RADICAL BUILDER (TRUNG BÌNH / HƠI KHÓ / KHÓ / SIÊU KHÓ) ----
     function renderAdvancedRadicalQuestion() {
       const q = state.qQueue[state.qIdx];
       state.qAnswered = false;
       document.getElementById('game-feedback').classList.add('hidden');
       document.getElementById('game-progress').textContent = `Câu ${state.qIdx + 1} / ${state.qQueue.length}${q.isRetry ? ' · (Ôn lại câu sai)' : ''}`;
 
-      const parsed = q.parsedKanji;
-      const totalSlots = parsed.parts.length;
-      const placedSlots = new Set();
+      const boxes = q.kanjiBoxes || [{
+        ch: q.kanjiChar,
+        parts: q.parsedKanji.parts,
+        directPaths: q.parsedKanji.directPaths,
+        structureLabel: q.parsedKanji.structureLabel
+      }];
+      const isMulti = boxes.length > 1;
+      const totalSlots = boxes.reduce((sum, b) => sum + b.parts.length, 0);
+      const placedSlots = new Set(); // key: "${kIdx}_${sIdx}"
       let mistakes = 0;
+
+      const maskSet = new Set(boxes.map(b => b.ch));
+      const maskedHtml = isMulti
+        ? renderMaskedMultiFurigana(q.baseW, q.baseR, maskSet)
+        : renderMaskedFurigana(q.baseW, q.baseR, boxes[0].ch);
+
+      const trayColsCls = q.trayItems.length <= 6
+        ? 'grid-cols-3 sm:grid-cols-6'
+        : q.trayItems.length <= 8
+          ? 'grid-cols-4 sm:grid-cols-4'
+          : 'grid-cols-4 sm:grid-cols-5';
 
       const body = document.getElementById('game-body');
       body.innerHTML = `
-        <div class="max-w-2xl mx-auto text-center space-y-4 rad-slide-in">
+        <div class="max-w-3xl mx-auto text-center space-y-4 rad-slide-in">
           <div class="flex flex-wrap items-center justify-center gap-2">
             <span class="px-3 py-1 rounded-full bg-emerald-50 text-matcha border border-emerald-200 text-xs font-bold">${esc(q.tag)}</span>
-            <span class="px-3 py-1 rounded-full bg-indigoJp/10 text-indigoJp text-xs font-extrabold">Cấu trúc: ${esc(parsed.structureLabel)}</span>
+            ${!isMulti && !q.hideWireframe && boxes[0].structureLabel ? `<span class="px-3 py-1 rounded-full bg-indigoJp/10 text-indigoJp text-xs font-extrabold">Cấu trúc: ${esc(boxes[0].structureLabel)}</span>` : ''}
             ${q.isRetry ? `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Ôn lại</span>` : ''}
           </div>
 
-          <p class="text-xs sm:text-sm font-semibold text-slate-500">Bấm hoặc kéo thả đủ <b>${totalSlots} mảnh ghép</b> vào khung ô chữ điền để hoàn thành chữ Hán:</p>
+          <p class="text-xs sm:text-sm font-semibold text-slate-500">Bấm hoặc kéo thả đủ <b>${totalSlots} mảnh ghép</b> theo đúng <b>thứ tự nét viết</b>:</p>
 
-          <!-- Vocab Clue (masked target Kanji with Furigana) -->
+          <!-- Vocab Clue -->
           <div class="flex flex-col items-center gap-3.5">
             <div id="rad-vocab-card" class="inline-block bg-washi border border-slate-200 rounded-2xl px-6 py-3.5 transition-all duration-300">
-              <div class="text-3xl sm:text-4xl font-bold text-indigoJp leading-relaxed">${renderMaskedFurigana(q.baseW, q.baseR, q.kanjiChar)}</div>
+              <div class="text-3xl sm:text-4xl font-bold text-indigoJp leading-relaxed">${maskedHtml}</div>
               <div class="text-xs sm:text-sm text-slate-500 mt-1">${esc(q.exMean)}</div>
             </div>
 
-            <!-- Empty Wireframe Ô chữ điền -->
-            ${renderAdvancedWireframeBox(parsed)}
+            <!-- Wireframe Ô chữ điền Row -->
+            <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+              ${boxes.map((b, kIdx) => renderAdvancedWireframeBox(b, kIdx, isMulti, Boolean(q.hideWireframe))).join('')}
+            </div>
           </div>
 
           <!-- Inline Explanation (shown when completed) -->
           <div id="quiz-inline-explain" class="hidden rounded-2xl border-2 p-4 text-left animate-pop space-y-3"></div>
 
-          <!-- Interactive Piece Tray (Click to Fly OR Drag & Drop) -->
-          <div id="adv-tray" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 pt-1">
+          <!-- Interactive Piece Tray -->
+          <div id="adv-tray" class="grid ${trayColsCls} gap-2.5 pt-1">
             ${q.trayItems.map((item, idx) => `
-              <button type="button" data-ti="${idx}" class="adv-tray-tile group relative flex items-center justify-center p-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-blue-50/40 hover:border-indigoJp/60 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 shadow-xs hover:shadow-md cursor-grab active:cursor-grabbing select-none" style="touch-action:none;">
-                <div class="w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center pointer-events-none">
+              <button type="button" data-ti="${idx}" class="adv-tray-tile group relative flex items-center justify-center p-2.5 sm:p-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-blue-50/40 hover:border-indigoJp/60 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 shadow-xs hover:shadow-md cursor-grab active:cursor-grabbing select-none" style="touch-action:none;">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center pointer-events-none">
                   ${renderComponentThumbSvg(item.part, '#1B365D', 'w-full h-full transition-opacity duration-200')}
                 </div>
               </button>
@@ -4998,46 +5184,90 @@
         </div>
       `;
 
-      const puzzleSvg = document.getElementById('rad-puzzle-svg');
-      const frameEl = document.getElementById('rad-puzzle-frame');
       const vocabCard = document.getElementById('rad-vocab-card');
 
-      function highlightSlot(slotIdx) {
-        parsed.parts.forEach((_, i) => {
-          const rect = document.querySelector(`#adv-slot-box-${i} .adv-slot-rect`);
-          if (!rect) return;
-          if (i === slotIdx && !placedSlots.has(i)) {
+      // Strict stroke-order sequence across all Kanji boxes
+      const orderedSlots = [];
+      boxes.forEach((b, kIdx) => {
+        b.parts.forEach((part, sIdx) => {
+          orderedSlots.push({ kIdx, sIdx, key: `${kIdx}_${sIdx}`, part });
+        });
+      });
+
+      function getCurrentTargetSlot() {
+        return orderedSlots.find(s => !placedSlots.has(s.key)) || null;
+      }
+
+      function syncNextSlotVisual(hoverKey = null) {
+        const cur = getCurrentTargetSlot();
+        const curKey = cur ? cur.key : null;
+        if (q.hideWireframe) {
+          boxes.forEach((_, kIdx) => {
+            const f = document.getElementById(`rad-puzzle-frame-${kIdx}`);
+            if (!f || state.qAnswered) return;
+            const isHover = hoverKey === `box_${kIdx}`;
+            f.classList.toggle('border-vermilion/60', isHover);
+            f.classList.toggle('bg-red-50/20', isHover);
+            f.classList.toggle('border-indigoJp/20', !isHover);
+          });
+          return;
+        }
+        orderedSlots.forEach(s => {
+          const boxG = document.getElementById(`adv-slot-box-${s.kIdx}-${s.sIdx}`);
+          const rect = boxG ? boxG.querySelector('.adv-slot-rect') : null;
+          if (!rect || placedSlots.has(s.key)) return;
+          if (s.key === hoverKey && s.key === curKey) {
+            rect.setAttribute('stroke', '#C84B31');
             rect.setAttribute('stroke-width', '2.8');
-            rect.setAttribute('fill', 'rgba(200, 75, 49, 0.16)');
+            rect.setAttribute('fill', 'rgba(200, 75, 49, 0.18)');
+            boxG.classList.remove('rad-slot-pulse');
+          } else if (s.key === curKey) {
+            rect.setAttribute('stroke', '#C84B31');
+            rect.setAttribute('stroke-width', '2.2');
+            rect.setAttribute('fill', 'rgba(200, 75, 49, 0.08)');
+            boxG.classList.add('rad-slot-pulse');
           } else {
-            rect.setAttribute('stroke-width', '1.6');
-            rect.setAttribute('fill', i % 3 === 0 ? 'rgba(27, 54, 93, 0.055)' : i % 3 === 1 ? 'rgba(200, 75, 49, 0.055)' : 'rgba(45, 125, 95, 0.06)');
+            rect.setAttribute('stroke', '#94A3B8');
+            rect.setAttribute('stroke-width', '1.4');
+            rect.setAttribute('fill', 'rgba(148, 163, 184, 0.05)');
+            boxG.classList.remove('rad-slot-pulse');
           }
         });
       }
+
+      function highlightSlot(hitKey) {
+        syncNextSlotVisual(hitKey);
+      }
+
+      syncNextSlotVisual();
 
       function completeAdvancedQuestion(wasRevealedByGiveUp = false) {
         if (state.qAnswered) return;
         state.qAnswered = true;
         const isPerfect = !wasRevealedByGiveUp && mistakes === 0;
 
-        // Fuse all strokes into unified indigoJp + pop frame
         setTimeout(() => {
-          parsed.parts.forEach((_, i) => {
-            const g = document.getElementById(`adv-slot-strokes-${i}`);
-            if (g) g.querySelectorAll('.rad-missing-path').forEach(p => p.setAttribute('stroke', '#1B365D'));
+          boxes.forEach((b, kIdx) => {
+            b.parts.forEach((_, sIdx) => {
+              const g = document.getElementById(`adv-slot-strokes-${kIdx}-${sIdx}`);
+              if (g) g.querySelectorAll('.rad-missing-path').forEach(p => p.setAttribute('stroke', '#1B365D'));
+            });
+            const directG = document.getElementById(`adv-direct-strokes-${kIdx}`);
+            if (directG) directG.style.opacity = '1';
           });
-          const directG = document.getElementById('adv-direct-strokes');
-          if (directG) directG.style.opacity = '1';
         }, 280);
 
-        if (frameEl) {
-          frameEl.classList.add('rad-complete-pop', isPerfect ? 'border-emerald-400' : 'border-amber-400', 'shadow-xl');
-          frameEl.classList.remove('border-indigoJp/20');
-        }
+        boxes.forEach((_, kIdx) => {
+          const frameEl = document.getElementById(`rad-puzzle-frame-${kIdx}`);
+          if (frameEl) {
+            frameEl.classList.add('rad-complete-pop', isPerfect ? 'border-emerald-400' : 'border-amber-400', 'shadow-xl');
+            frameEl.classList.remove('border-indigoJp/20');
+          }
+        });
+
         if (vocabCard) {
           vocabCard.className = 'inline-block bg-emerald-50/70 border-2 border-emerald-300 rounded-2xl px-6 py-3.5 transition-all duration-300 animate-pop';
-          vocabCard.innerHTML = `<div class="text-3xl sm:text-4xl font-bold text-indigoJp leading-relaxed">${renderSolvedFurigana(q.baseW, q.baseR, q.kanjiChar)}</div>`;
+          vocabCard.innerHTML = `<div class="text-3xl sm:text-4xl font-bold text-indigoJp leading-relaxed">${renderFurigana(q.baseW, q.baseR, true)}</div>`;
         }
         const helperRow = document.getElementById('adv-helper-row');
         if (helperRow) helperRow.classList.add('hidden');
@@ -5047,7 +5277,7 @@
         if (isPerfect) {
           state.pracCorrect++;
           state.pracStreak++;
-          state.pracScore += 15 + Math.min(state.pracStreak * 2, 10);
+          state.pracScore += (isMulti ? 25 : 15) + Math.min(state.pracStreak * 2, 10);
           fireConfetti(false);
           playSfx('correct');
         } else {
@@ -5060,7 +5290,7 @@
             state.pracMissed.push({
               promptHtml: q.missedSummaryHtml,
               userAns: wasRevealedByGiveUp ? '(Xem đáp án)' : `Ghép đúng (${mistakes} lần nhầm)`,
-              correctAns: q.kanjiChar,
+              correctAns: isMulti ? q.baseW : q.kanjiChar,
               info: q.info,
               origQ: q
             });
@@ -5073,13 +5303,13 @@
         }
         updateScoreBar();
 
-        // Render inline explanation
         const box = document.getElementById('quiz-inline-explain');
         const info = q.info || {};
         const kObj = info.kanjiObj || KANJI_MAP[q.kanjiChar];
         const extraStruct = kObj
-          ? `Kanji <b class="font-jp">${esc(kObj.k)}</b> (${esc(kObj.hv)}) · ${esc(parsed.structureLabel)}`
+          ? `Kanji <b class="font-jp">${esc(kObj.k)}</b> (${esc(kObj.hv)}) · Bộ ${formatMixedJp(kObj.rad)}`
           : '';
+        const praise = pickJpPraise();
         box.className = `rounded-2xl border-2 p-4 text-left animate-pop space-y-2.5 ${
           isPerfect ? 'bg-emerald-50/85 border-emerald-300' : 'bg-amber-50/85 border-amber-300'
         }`;
@@ -5087,7 +5317,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${isPerfect ? 'bg-emerald-600 text-white' : 'bg-amber-600 text-white'}">
-                ${isPerfect ? 'XUẤT SẮC!' : wasRevealedByGiveUp ? 'ĐÃ HIỆN ĐÁP ÁN' : `HOÀN THÀNH (${mistakes} lần nhầm)`}
+                ${isPerfect ? `XUẤT SẮC! · <span class="font-jp">${esc(praise)}</span>` : wasRevealedByGiveUp ? 'ĐÃ HIỆN ĐÁP ÁN' : `HOÀN THÀNH (${mistakes} lần nhầm)`}
               </span>
               ${requeued ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">Đã đưa xuống cuối để ôn lại</span>` : ''}
             </div>
@@ -5122,20 +5352,57 @@
         if (isPerfect) startAutoSkipTimer();
       }
 
+      function matchesCurrentOrder(trayItem) {
+        const cur = getCurrentTargetSlot();
+        if (!cur || trayItem.targetSlot < 0) return false;
+        const tK = trayItem.targetKanjiIdx != null ? trayItem.targetKanjiIdx : 0;
+        if (tK === cur.kIdx && trayItem.targetSlot === cur.sIdx) return true;
+        // Allow identical sibling components (e.g. either 夫 in 替) for the current required slot
+        if (trayItem.part && trayItem.part.element && cur.part && cur.part.element && trayItem.part.element === cur.part.element) {
+          return true;
+        }
+        return false;
+      }
+
       function placePieceIntoSlot(tileEl, trayItem, fromRectOverride = null) {
-        const slotIdx = trayItem.targetSlot;
-        if (placedSlots.has(slotIdx) || state.qAnswered) return;
-        placedSlots.add(slotIdx);
+        const cur = getCurrentTargetSlot();
+        if (!cur || state.qAnswered) return;
+        const tK = trayItem.targetKanjiIdx != null ? trayItem.targetKanjiIdx : 0;
+        const tS = trayItem.targetSlot;
+
+        // If an identical sibling tile (e.g. right 夫) is used for the current required slot (left 夫),
+        // swap its target with whichever unused tile owns cur so the remaining sibling fills cleanly next!
+        if (!(tK === cur.kIdx && tS === cur.sIdx)) {
+          const siblingOwner = q.trayItems.find(it =>
+            it !== trayItem &&
+            (it.targetKanjiIdx != null ? it.targetKanjiIdx : 0) === cur.kIdx &&
+            it.targetSlot === cur.sIdx
+          );
+          if (siblingOwner) {
+            siblingOwner.targetKanjiIdx = tK;
+            siblingOwner.targetSlot = tS;
+          }
+          trayItem.targetKanjiIdx = cur.kIdx;
+          trayItem.targetSlot = cur.sIdx;
+        }
+
+        const kIdx = cur.kIdx;
+        const sIdx = cur.sIdx;
+        const key = cur.key;
+        if (placedSlots.has(key)) return;
+        placedSlots.add(key);
 
         tileEl.disabled = true;
         tileEl.classList.add('opacity-25', 'pointer-events-none', 'border-emerald-300', 'bg-emerald-50/40');
         const fromRect = fromRectOverride || tileEl.querySelector('.rad-opt-svg').getBoundingClientRect();
+        const targetSvg = document.getElementById(`rad-puzzle-svg-${kIdx}`);
 
-        flySvgPieceToTarget(fromRect, puzzleSvg, parsed.parts[slotIdx], () => {
-          const boxG = document.getElementById(`adv-slot-box-${slotIdx}`);
-          const strokesG = document.getElementById(`adv-slot-strokes-${slotIdx}`);
-          if (boxG) boxG.style.opacity = '0';
+        flySvgPieceToTarget(fromRect, targetSvg, boxes[kIdx].parts[sIdx], () => {
+          const boxG = document.getElementById(`adv-slot-box-${kIdx}-${sIdx}`);
+          const strokesG = document.getElementById(`adv-slot-strokes-${kIdx}-${sIdx}`);
+          if (boxG) { boxG.classList.remove('rad-slot-pulse'); boxG.style.opacity = '0'; }
           if (strokesG) strokesG.style.opacity = '1';
+          syncNextSlotVisual();
           if (placedSlots.size === totalSlots) {
             completeAdvancedQuestion(false);
           } else {
@@ -5144,50 +5411,46 @@
         }, fromRectOverride ? 260 : 460);
       }
 
-      function flashWrongTile(tileEl, msg = null) {
+      function flashWrongTile(tileEl) {
         mistakes++;
         playSfx('wrong');
         tileEl.classList.add('border-red-400', 'bg-red-50', 'animate-shake');
-        if (msg) showToast(msg);
-        setTimeout(() => {
-          tileEl.classList.remove('border-red-400', 'bg-red-50', 'animate-shake');
-        }, 480);
+        setTimeout(() => tileEl.classList.remove('border-red-400', 'bg-red-50', 'animate-shake'), 480);
       }
 
-      function findDropSlot(clientX, clientY) {
-        const fRect = frameEl.getBoundingClientRect();
-        if (clientX < fRect.left - 24 || clientX > fRect.right + 24 || clientY < fRect.top - 24 || clientY > fRect.bottom + 24) {
-          return -1;
-        }
-        let bestIdx = -1;
-        let bestDist = Infinity;
-        parsed.parts.forEach((p, i) => {
-          if (placedSlots.has(i)) return;
-          const r = getSvgSlotScreenRect(puzzleSvg, p.bbox);
-          const inside = clientX >= r.left - 12 && clientX <= r.left + r.width + 12 && clientY >= r.top - 12 && clientY <= r.top + r.height + 12;
-          const cx = r.left + r.width / 2;
-          const cy = r.top + r.height / 2;
-          const dist = Math.hypot(clientX - cx, clientY - cy);
-          if (inside && dist < bestDist) {
-            bestDist = dist;
-            bestIdx = i;
+      function hitTestSlot(clientX, clientY) {
+        for (let kIdx = 0; kIdx < boxes.length; kIdx++) {
+          const svgEl = document.getElementById(`rad-puzzle-svg-${kIdx}`);
+          if (!svgEl) continue;
+          const svgRect = svgEl.getBoundingClientRect();
+          if (clientX < svgRect.left - 18 || clientX > svgRect.right + 18 || clientY < svgRect.top - 18 || clientY > svgRect.bottom + 18) {
+            continue;
           }
-        });
-        if (bestIdx !== -1) return bestIdx;
-        // Fallback: closest empty slot inside the Ô chữ điền frame
-        parsed.parts.forEach((p, i) => {
-          if (placedSlots.has(i)) return;
-          const r = getSvgSlotScreenRect(puzzleSvg, p.bbox);
-          const dist = Math.hypot(clientX - (r.left + r.width / 2), clientY - (r.top + r.height / 2));
-          if (dist < bestDist) { bestDist = dist; bestIdx = i; }
-        });
-        return bestIdx;
+          if (q.hideWireframe) return `box_${kIdx}`;
+          let bestKey = null;
+          let bestDist = Infinity;
+          boxes[kIdx].parts.forEach((p, sIdx) => {
+            const key = `${kIdx}_${sIdx}`;
+            if (placedSlots.has(key)) return;
+            const r = getSvgSlotScreenRect(svgEl, p.bbox);
+            const cx = r.left + r.width / 2;
+            const cy = r.top + r.height / 2;
+            const dist = Math.hypot(clientX - cx, clientY - cy);
+            const inside = clientX >= r.left - 16 && clientX <= r.right + 16 && clientY >= r.top - 16 && clientY <= r.bottom + 16;
+            if ((inside || dist < 60) && dist < bestDist) {
+              bestDist = dist;
+              bestKey = key;
+            }
+          });
+          if (bestKey) return bestKey;
+        }
+        return null;
       }
 
-      // Bind unified Pointer Tap-to-Fly + Drag-and-Drop on every tray tile
-      body.querySelectorAll('.adv-tray-tile').forEach(tileEl => {
+      // Bind Tap-to-Fly AND Pointer Drag-and-Drop (strictly enforcing stroke order!)
+      document.querySelectorAll('.adv-tray-tile').forEach(tileEl => {
         const ti = Number(tileEl.dataset.ti);
-        const item = q.trayItems[ti];
+        const trayItem = q.trayItems[ti];
 
         tileEl.addEventListener('pointerdown', (e) => {
           if (state.qAnswered || tileEl.disabled) return;
@@ -5196,25 +5459,25 @@
           const startY = e.clientY;
           let dragging = false;
           let ghost = null;
-          let hoveredSlot = -1;
+          const tileSvg = tileEl.querySelector('.rad-opt-svg');
+          const origRect = tileSvg.getBoundingClientRect();
 
           const onMove = (ev) => {
             const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
-            if (!dragging && dist >= 8) {
+            if (!dragging && dist > 6) {
               dragging = true;
-              tileEl.style.opacity = '0.3';
               ghost = document.createElement('div');
-              ghost.className = 'fixed z-50 pointer-events-none w-20 h-20 flex items-center justify-center rounded-2xl bg-white/95 border-2 border-indigoJp shadow-xl';
-              ghost.innerHTML = renderComponentThumbSvg(item.part, '#C84B31', 'w-16 h-16');
-              ghost.style.left = `${ev.clientX - 40}px`;
-              ghost.style.top = `${ev.clientY - 40}px`;
+              ghost.className = 'fixed z-[90] pointer-events-none rounded-2xl bg-white/95 border-2 border-indigoJp shadow-xl p-2 flex items-center justify-center';
+              ghost.style.width = `${Math.max(origRect.width + 16, 68)}px`;
+              ghost.style.height = `${Math.max(origRect.height + 16, 68)}px`;
+              ghost.innerHTML = renderComponentThumbSvg(trayItem.part, '#C84B31', 'w-full h-full');
               document.body.appendChild(ghost);
+              tileEl.classList.add('opacity-35');
             }
             if (dragging && ghost) {
-              ghost.style.left = `${ev.clientX - 40}px`;
-              ghost.style.top = `${ev.clientY - 40}px`;
-              hoveredSlot = findDropSlot(ev.clientX, ev.clientY);
-              highlightSlot(hoveredSlot);
+              ghost.style.left = `${ev.clientX - ghost.offsetWidth / 2}px`;
+              ghost.style.top = `${ev.clientY - ghost.offsetHeight / 2}px`;
+              highlightSlot(hitTestSlot(ev.clientX, ev.clientY));
             }
           };
 
@@ -5222,40 +5485,39 @@
             window.removeEventListener('pointermove', onMove);
             window.removeEventListener('pointerup', onUp);
             window.removeEventListener('pointercancel', onUp);
-            highlightSlot(-1);
+            highlightSlot(null);
 
             if (!dragging) {
-              // Quick Tap / Click => fly straight to matching slot (or shake if distractor)
-              if (item.targetSlot !== -1) {
-                placePieceIntoSlot(tileEl, item);
+              if (matchesCurrentOrder(trayItem)) {
+                placePieceIntoSlot(tileEl, trayItem);
               } else {
-                const acc = detectAccidentalRealKanji(item.part, parsed.parts, q.kanjiChar);
-                const msg = acc ? `Mảnh đó ghép thành chữ ${acc.k} (${acc.hv}) — vd: ${acc.ex}` : null;
-                flashWrongTile(tileEl, msg);
+                flashWrongTile(tileEl);
               }
               return;
             }
 
-            const ghostRect = ghost ? ghost.getBoundingClientRect() : null;
-            if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
-            tileEl.style.opacity = '';
+            tileEl.classList.remove('opacity-35');
+            const dropRect = ghost ? ghost.getBoundingClientRect() : origRect;
+            if (ghost) ghost.remove();
 
-            const dropSlot = findDropSlot(ev.clientX, ev.clientY);
-            if (dropSlot === -1) return; // Dropped outside Ô chữ điền => cancel cleanly
-
-            if (item.targetSlot === dropSlot) {
-              placePieceIntoSlot(tileEl, item, ghostRect);
-            } else if (item.targetSlot !== -1 && !placedSlots.has(item.targetSlot)) {
-              // Right piece, wrong slot => gentle position hint without harsh failure
-              playSfx('wrong');
-              tileEl.classList.add('border-amber-400', 'bg-amber-50', 'animate-shake');
-              showToast('Đúng mảnh ghép nhưng chưa đúng vị trí khung!');
-              setTimeout(() => tileEl.classList.remove('border-amber-400', 'bg-amber-50', 'animate-shake'), 480);
-            } else {
-              const otherParts = parsed.parts.filter((_, i) => i !== dropSlot);
-              const acc = detectAccidentalRealKanji(item.part, otherParts, q.kanjiChar);
-              const msg = acc ? `Bạn vừa ghép thành chữ ${acc.k} (${acc.hv}) — vd: ${acc.ex}` : null;
-              flashWrongTile(tileEl, msg);
+            const hitKey = hitTestSlot(ev.clientX, ev.clientY);
+            if (hitKey !== null) {
+              const cur = getCurrentTargetSlot();
+              let hitIsValidOrder = false;
+              if (cur && matchesCurrentOrder(trayItem)) {
+                if (hitKey === cur.key || (q.hideWireframe && hitKey === `box_${cur.kIdx}`)) {
+                  hitIsValidOrder = true;
+                } else if (cur.part && cur.part.element) {
+                  const [hk, hs] = hitKey.split('_').map(Number);
+                  const hitPart = boxes[hk] && boxes[hk].parts[hs];
+                  if (hitPart && hitPart.element === cur.part.element) hitIsValidOrder = true;
+                }
+              }
+              if (hitIsValidOrder) {
+                placePieceIntoSlot(tileEl, trayItem, dropRect);
+              } else {
+                flashWrongTile(tileEl);
+              }
             }
           };
 
@@ -5265,26 +5527,28 @@
         });
       });
 
-      // Give up / Reveal all remaining pieces smoothly
       document.getElementById('btn-adv-giveup').addEventListener('click', () => {
         if (state.qAnswered) return;
-        const remainingTiles = [...body.querySelectorAll('.adv-tray-tile')]
+        const remainingTiles = [...document.querySelectorAll('.adv-tray-tile')]
           .map(el => ({ el, item: q.trayItems[Number(el.dataset.ti)] }))
-          .filter(x => x.item.targetSlot !== -1 && !placedSlots.has(x.item.targetSlot));
+          .filter(x => x.item.targetSlot >= 0 && !placedSlots.has(`${x.item.targetKanjiIdx != null ? x.item.targetKanjiIdx : 0}_${x.item.targetSlot}`));
 
         remainingTiles.forEach((x, idx) => {
+          const kIdx = x.item.targetKanjiIdx != null ? x.item.targetKanjiIdx : 0;
+          const sIdx = x.item.targetSlot;
+          const key = `${kIdx}_${sIdx}`;
+          placedSlots.add(key);
+          x.el.disabled = true;
+          x.el.classList.add('opacity-25', 'pointer-events-none');
+          const targetSvg = document.getElementById(`rad-puzzle-svg-${kIdx}`);
           setTimeout(() => {
-            const slotIdx = x.item.targetSlot;
-            placedSlots.add(slotIdx);
-            x.el.disabled = true;
-            x.el.classList.add('opacity-25', 'pointer-events-none');
-            flySvgPieceToTarget(x.el.querySelector('.rad-opt-svg').getBoundingClientRect(), puzzleSvg, parsed.parts[slotIdx], () => {
-              const boxG = document.getElementById(`adv-slot-box-${slotIdx}`);
-              const strokesG = document.getElementById(`adv-slot-strokes-${slotIdx}`);
+            flySvgPieceToTarget(x.el.querySelector('.rad-opt-svg').getBoundingClientRect(), targetSvg, boxes[kIdx].parts[sIdx], () => {
+              const boxG = document.getElementById(`adv-slot-box-${kIdx}-${sIdx}`);
+              const strokesG = document.getElementById(`adv-slot-strokes-${kIdx}-${sIdx}`);
               if (boxG) boxG.style.opacity = '0';
               if (strokesG) strokesG.style.opacity = '1';
               if (idx === remainingTiles.length - 1) completeAdvancedQuestion(true);
-            }, 420);
+            }, 340);
           }, idx * 140);
         });
         if (remainingTiles.length === 0) completeAdvancedQuestion(true);
@@ -5293,8 +5557,17 @@
 
     async function startRadicalGame() {
       const { kPool } = getPracticePools();
-      const mode = document.getElementById('radical-mode-select')?.value || 'basic';
+      const diff = document.getElementById('radical-mode-select')?.value || 'easy';
       state.pracKind = 'radical';
+
+      const DIFF_LABELS = {
+        easy: 'Dễ',
+        medium: 'Trung bình',
+        harder: 'Hơi khó',
+        hard: 'Khó',
+        extreme: 'Siêu khó',
+        ultra: 'Siêu siêu khó'
+      };
 
       const kWithEx = kPool.filter(k => k.ex && k.ex.length > 0);
       if (kWithEx.length === 0) {
@@ -5302,9 +5575,7 @@
         return;
       }
 
-      openPracticeStage(mode === 'advanced'
-        ? 'Hoàn thiện cấu tạo chữ (Nâng cao · Bấm / Kéo thả)'
-        : 'Hoàn thiện cấu tạo chữ (Cơ bản)');
+      openPracticeStage(`Kết cấu chữ Hán · ${DIFF_LABELS[diff] || 'Dễ'}`);
 
       const body = document.getElementById('game-body');
       body.innerHTML = `
@@ -5313,28 +5584,161 @@
           <p class="text-sm font-semibold">Đang tách cấu trúc nét chữ Hán...</p>
         </div>`;
 
-      const targetCandidates = shuffleArr(kWithEx).slice(0, Math.min(kWithEx.length, state.pracCount + 12));
+      const isMultiWordMode = (diff === 'hard' || diff === 'extreme' || diff === 'ultra');
+      const useAtomic = (diff === 'harder' || diff === 'extreme' || diff === 'ultra');
+      const hideWireframe = (diff === 'ultra');
+
+      // Collect candidate examples & Kanji to fetch from KanjiVG
       const distractorPoolKanji = shuffleArr(RAW_DATA.kanji).slice(0, 65);
       const allDonorKanji = [...new Set(Object.values(RADICAL_DONOR_KANJI))];
+
+      if (isMultiWordMode) {
+        // Gather multi-Kanji example words (2-3 distinct Kanji) from selected topics
+        const wordCandidates = [];
+        const seenW = new Set();
+        shuffleArr(kWithEx).forEach(k => {
+          (k.ex || []).forEach(ex => {
+            if (ex.g && !state.showGray) return;
+            const baseW = ex.w.split('／')[0].trim();
+            const baseR = ex.r.split('／')[0].trim();
+            if (seenW.has(baseW)) return;
+            const kChars = [...baseW].filter(ch => isKanjiChar(ch) && ch !== '々');
+            const uniqK = [...new Set(kChars)];
+            if (kChars.length >= 2 && kChars.length <= 3 && uniqK.length === kChars.length) {
+              seenW.add(baseW);
+              wordCandidates.push({ k, ex, baseW, baseR, kChars });
+            }
+          });
+        });
+
+        const pickedCandidates = shuffleArr(wordCandidates).slice(0, state.pracCount + 16);
+        const allToFetch = [...new Set([
+          ...pickedCandidates.flatMap(c => c.kChars),
+          ...distractorPoolKanji.map(k => k.k),
+          ...allDonorKanji
+        ])];
+        await Promise.all(allToFetch.map(ch => fetchKanjiVGParts(ch)));
+
+        const allPartsBank = [];
+        for (const ch of allToFetch) {
+          const parsed = KANJIVG_PARTS_CACHE.get(ch);
+          if (!parsed) continue;
+          const srcParts = useAtomic ? parsed.atomicParts : parsed.binaryParts;
+          srcParts.forEach(p => allPartsBank.push({ ...p, owner: ch }));
+        }
+
+        const validWords = pickedCandidates
+          .map(c => {
+            const boxes = c.kChars.map(ch => {
+              const parsed = KANJIVG_PARTS_CACHE.get(ch);
+              if (!parsed) return null;
+              const chosenParts = useAtomic ? parsed.atomicParts : parsed.binaryParts;
+              if (!chosenParts || chosenParts.length < 2) return null;
+              return { ch, parts: chosenParts, directPaths: parsed.directPaths, structureLabel: parsed.structureLabel };
+            });
+            if (boxes.some(b => !b)) return null;
+            const totalP = boxes.reduce((s, b) => s + b.parts.length, 0);
+            if (totalP > 9) return null;
+            return { ...c, boxes, totalP };
+          })
+          .filter(Boolean);
+
+        // For Siêu khó, prioritize words where at least one Kanji has 3+ atomic parts
+        if (useAtomic) {
+          validWords.sort((a, b) => {
+            const aHas3 = a.boxes.some(bx => bx.parts.length >= 3) ? 1 : 0;
+            const bHas3 = b.boxes.some(bx => bx.parts.length >= 3) ? 1 : 0;
+            return bHas3 - aHas3;
+          });
+        }
+
+        const selectedWords = validWords.slice(0, state.pracCount);
+        if (selectedWords.length === 0) {
+          showToast('Chưa đủ từ ghép nhiều chữ Hán trong chủ đề này. Hãy ghép thêm chủ đề hoặc chọn độ khó khác!');
+          document.getElementById('practice-stage').classList.add('hidden');
+          document.getElementById('practice-lobby').classList.remove('hidden');
+          return;
+        }
+
+        state.qQueue = selectedWords.map(item => {
+          const trueTray = [];
+          const usedKeys = new Set();
+          item.boxes.forEach((bx, kIdx) => {
+            bx.parts.forEach((part, sIdx) => {
+              usedKeys.add(part.element || part.paths[0]);
+              trueTray.push({ part, targetKanjiIdx: kIdx, targetSlot: sIdx });
+            });
+          });
+          const neededDistractors = Math.max(2, Math.min(3, 10 - trueTray.length));
+          const distractors = [];
+          for (let i = 0; distractors.length < neededDistractors && i < neededDistractors + 4; i++) {
+            const refItem = trueTray[i % trueTray.length];
+            const bx = item.boxes[refItem.targetKanjiIdx];
+            const otherParts = bx.parts.filter((_, idx) => idx !== refItem.targetSlot);
+            const one = pickVisualDistractors(refItem.part, bx.ch, allPartsBank, usedKeys, 1, otherParts);
+            if (one.length) {
+              usedKeys.add(one[0].element || one[0].paths[0]);
+              distractors.push(one[0]);
+            }
+          }
+
+          const trayItems = shuffleArr([
+            ...trueTray,
+            ...distractors.map(part => ({ part, targetKanjiIdx: -1, targetSlot: -1 }))
+          ]);
+          const maskSet = new Set(item.kChars);
+          return {
+            isAdvancedRadical: true,
+            hideWireframe,
+            kanjiBoxes: item.boxes,
+            kanjiChar: item.k.k,
+            baseW: item.baseW,
+            baseR: item.baseR,
+            exMean: item.ex.m,
+            trayItems,
+            tag: `${DIFF_LABELS[diff]} · ${TOPIC_MAP[item.k.t]}`,
+            missedSummaryHtml: `<div class="text-xl font-bold text-indigoJp">${renderMaskedMultiFurigana(item.baseW, item.baseR, maskSet)}</div><div class="text-xs text-slate-500">${esc(item.ex.m)}</div>`,
+            info: { ...item.ex, kanjiObj: item.k, k: item.k.k, rad: item.k.rad, comp: item.k.comp }
+          };
+        });
+
+        state.qIdx = 0;
+        renderQuizQuestion();
+        return;
+      }
+
+      // Single-Kanji modes: Dễ (easy), Trung bình (medium), Hơi khó (harder)
+      const targetCandidates = shuffleArr(kWithEx).slice(0, Math.min(kWithEx.length, state.pracCount + 18));
       const allToFetch = [...new Set([
         ...targetCandidates.map(k => k.k),
         ...distractorPoolKanji.map(k => k.k),
         ...allDonorKanji
       ])];
-
       await Promise.all(allToFetch.map(ch => fetchKanjiVGParts(ch)));
 
       const allPartsBank = [];
       for (const ch of allToFetch) {
         const parsed = KANJIVG_PARTS_CACHE.get(ch);
         if (!parsed) continue;
-        parsed.parts.forEach(p => allPartsBank.push({ ...p, owner: ch }));
+        const srcParts = useAtomic ? parsed.atomicParts : (diff === 'medium' ? parsed.binaryParts : parsed.parts);
+        srcParts.forEach(p => allPartsBank.push({ ...p, owner: ch }));
       }
 
-      const validTargets = targetCandidates
-        .map(k => ({ k, parsed: KANJIVG_PARTS_CACHE.get(k.k) }))
-        .filter(x => x.parsed && x.parsed.parts.length >= 2 && (mode !== 'advanced' || x.parsed.parts.length <= 4))
-        .slice(0, state.pracCount);
+      let validTargets = targetCandidates
+        .map(k => {
+          const parsed = KANJIVG_PARTS_CACHE.get(k.k);
+          if (!parsed) return null;
+          const activeParts = diff === 'medium' ? parsed.binaryParts : (diff === 'harder' ? parsed.atomicParts : parsed.parts);
+          if (!activeParts || activeParts.length < 2) return null;
+          return { k, parsed, activeParts };
+        })
+        .filter(Boolean);
+
+      // For Hơi khó, prioritize Kanji that actually split into 3+ atomic parts
+      if (diff === 'harder') {
+        validTargets.sort((a, b) => (b.activeParts.length >= 3 ? 1 : 0) - (a.activeParts.length >= 3 ? 1 : 0));
+      }
+      validTargets = validTargets.slice(0, state.pracCount);
 
       if (validTargets.length === 0) {
         showToast('Không tải được dữ liệu nét chữ KanjiVG. Hãy kiểm tra kết nối mạng!');
@@ -5343,19 +5747,18 @@
         return;
       }
 
-      state.qQueue = validTargets.map(({ k, parsed }) => {
+      state.qQueue = validTargets.map(({ k, parsed, activeParts }) => {
         const ex = k.ex.find(e => !e.g && !e.w.includes('／')) || k.ex.find(e => !e.g) || k.ex[0];
         const baseW = ex.w.split('／')[0].trim();
         const baseR = ex.r.split('／')[0].trim();
 
-        if (mode === 'advanced') {
-          const usedKeys = new Set(parsed.parts.map(p => p.element || p.paths[0]));
-          const neededDistractors = Math.max(2, 6 - parsed.parts.length);
+        if (diff === 'medium' || diff === 'harder') {
+          const usedKeys = new Set(activeParts.map(p => p.element || p.paths[0]));
+          const neededDistractors = Math.max(2, 6 - activeParts.length);
           const distractors = [];
-          // Pick look-alike & same-position distractors distributed across each true part
-          for (let i = 0; distractors.length < neededDistractors && i < neededDistractors + 3; i++) {
-            const refPart = parsed.parts[i % parsed.parts.length];
-            const otherParts = parsed.parts.filter(p => p !== refPart);
+          for (let i = 0; distractors.length < neededDistractors && i < neededDistractors + 4; i++) {
+            const refPart = activeParts[i % activeParts.length];
+            const otherParts = activeParts.filter(p => p !== refPart);
             const one = pickVisualDistractors(refPart, k.k, allPartsBank, usedKeys, 1, otherParts);
             if (one.length) {
               usedKeys.add(one[0].element || one[0].paths[0]);
@@ -5364,25 +5767,33 @@
           }
 
           const trayItems = shuffleArr([
-            ...parsed.parts.map((part, slotIdx) => ({ part, targetSlot: slotIdx })),
-            ...distractors.map(part => ({ part, targetSlot: -1 }))
+            ...activeParts.map((part, slotIdx) => ({ part, targetKanjiIdx: 0, targetSlot: slotIdx })),
+            ...distractors.map(part => ({ part, targetKanjiIdx: -1, targetSlot: -1 }))
           ]);
+
+          const boxObj = {
+            ch: k.k,
+            parts: activeParts,
+            directPaths: parsed.directPaths,
+            structureLabel: detectKanjiStructure(activeParts)
+          };
 
           return {
             isAdvancedRadical: true,
-            parsedKanji: parsed,
+            kanjiBoxes: [boxObj],
+            parsedKanji: { ...parsed, parts: activeParts },
             kanjiChar: k.k,
             baseW,
             baseR,
             exMean: ex.m,
             trayItems,
-            tag: `Ghép toàn bộ · ${TOPIC_MAP[k.t]}`,
+            tag: `${DIFF_LABELS[diff]} · ${TOPIC_MAP[k.t]}`,
             missedSummaryHtml: `<div class="text-xl font-bold text-indigoJp">${renderMaskedFurigana(baseW, baseR, k.k)}</div><div class="text-xs text-slate-500">${esc(ex.m)}</div>`,
             info: { ...ex, kanjiObj: k, k: k.k, rad: k.rad, comp: k.comp }
           };
         }
 
-        // BASIC MODE: Masked vocab word + Ô chữ điền with 1 missing part
+        // Dễ (easy): Masked vocab word + Ô chữ điền with 1 missing part
         const rankedIdx = parsed.parts
           .map((p, i) => ({ i, score: (p.strokes >= 2 && p.strokes <= 9 ? 10 : 0) + (p.element ? 4 : 0) + Math.random() * 6 }))
           .sort((a, b) => b.score - a.score);
@@ -5407,7 +5818,7 @@
           missingPart,
           optionParts: optParts,
           solvedVocabHtml: `<div class="text-3xl sm:text-4xl font-bold text-indigoJp leading-relaxed">${renderSolvedFurigana(baseW, baseR, k.k)}</div>`,
-          tag: `Cơ bản · ${TOPIC_MAP[k.t]}`,
+          tag: `Dễ · ${TOPIC_MAP[k.t]}`,
           instruction: 'Nhìn từ ví dụ khuyết 1 chữ và chọn mảnh ghép còn thiếu trong ô chữ điền:',
           promptHtml: `
             <div class="space-y-3.5 rad-slide-in">
@@ -5622,7 +6033,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${isRight ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'}">
-              ${isRight ? 'CHÍNH XÁC!' : 'CHƯA ĐÚNG'}
+              ${isRight ? `CHÍNH XÁC! · <span class="font-jp">${esc(pickJpPraise())}</span>` : 'CHƯA ĐÚNG'}
             </span>
             ${!isRight ? `<span class="text-xs sm:text-sm font-bold text-red-800">Đáp án: ${formatMixedJp(q.options[q.correctIdx])}</span>` : ''}
             ${requeued ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">Đã đưa xuống cuối để ôn lại</span>` : ''}
@@ -5698,7 +6109,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${isRight ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'}">
-              ${isRight ? 'CHÍNH XÁC!' : 'CHƯA ĐÚNG'}
+              ${isRight ? `CHÍNH XÁC! · <span class="font-jp">${esc(pickJpPraise())}</span>` : 'CHƯA ĐÚNG'}
             </span>
             ${subtitle ? `<span class="text-sm font-bold text-red-800">${formatMixedJp(subtitle)}</span>` : ''}
           </div>
@@ -5975,6 +6386,18 @@
     // Bind Practice Buttons
     document.getElementById('btn-start-match').addEventListener('click', startMatchingGame);
     document.getElementById('btn-start-quiz').addEventListener('click', startQuizGame);
+    document.querySelectorAll('.rad-diff-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const diff = btn.dataset.diff;
+        document.getElementById('radical-mode-select').value = diff;
+        document.querySelectorAll('.rad-diff-pill').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'rad-diff-pill px-2.5 py-1.5 rounded-xl text-xs font-bold border transition bg-matcha text-white border-matcha shadow-2xs'
+            : 'rad-diff-pill px-2.5 py-1.5 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+        });
+      });
+    });
     document.getElementById('btn-start-radical').addEventListener('click', startRadicalGame);
     document.getElementById('btn-start-listen').addEventListener('click', startListeningGame);
     document.getElementById('btn-exit-game').addEventListener('click', exitPracticeStage);
