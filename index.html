@@ -301,12 +301,1208 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  
+    /* === FLOATING ZERO-LAYOUT-SHIFT FEEDBACK OVERLAY === */
+    @keyframes feedbackSlideUp {
+      from { opacity: 0; transform: translate(-50%, 16px) scale(0.98); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    #quiz-inline-explain:not(.hidden),
+    #game-feedback:not(.hidden) {
+      position: fixed !important;
+      left: 50% !important;
+      bottom: 1.25rem !important;
+      transform: translateX(-50%) !important;
+      width: min(calc(100vw - 1.25rem), 42rem) !important;
+      max-height: 46dvh !important;
+      overflow-y: auto !important;
+      z-index: 42 !important;
+      margin: 0 !important;
+      box-shadow: 0 22px 48px -12px rgba(15, 23, 42, 0.28), 0 4px 16px -2px rgba(15, 23, 42, 0.12) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+      animation: feedbackSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    }
+
+    /* === MOBILE SCROLL-SHRINKING & 1-SCREEN VIEWPORT LOCK === */
+    #app-header > div {
+      transition: height 0.22s ease;
+    }
+    #catalog-control-bar {
+      transition: padding 0.16s ease, border-radius 0.16s ease;
+    }
+
+    @media (min-width: 640px) {
+      #practice-stage:not(.hidden) {
+        padding-bottom: 10.5rem;
+      }
+    }
+
+    @media (max-width: 639px) {
+      /* Floating feedback sits compactly at bottom right above mobile bottom nav */
+      #quiz-inline-explain:not(.hidden),
+      #game-feedback:not(.hidden) {
+        bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px)) !important;
+        width: calc(100vw - 0.875rem) !important;
+        max-height: 36dvh !important;
+        padding: 0.625rem 0.75rem !important;
+        border-radius: 1rem !important;
+      }
+      #quiz-inline-explain.space-y-3 > :not([hidden]) ~ :not([hidden]),
+      #game-feedback.space-y-3 > :not([hidden]) ~ :not([hidden]),
+      #quiz-inline-explain.space-y-2\.5 > :not([hidden]) ~ :not([hidden]) {
+        margin-top: 0.375rem !important;
+      }
+      #quiz-inline-explain .bg-white,
+      #game-feedback .bg-white {
+        padding: 0.5rem 0.625rem !important;
+        gap: 0.25rem !important;
+      }
+
+      /* Compact header when scrolling down or in 1-screen lock */
+      body.mob-header-compact #app-header > div,
+      body.mobile-screen-lock #app-header > div {
+        height: 2.625rem !important;
+      }
+      body.mob-header-compact #app-header img,
+      body.mobile-screen-lock #app-header img {
+        width: 1.625rem !important;
+        height: 1.625rem !important;
+        border-radius: 0.5rem !important;
+      }
+      body.mob-header-compact #app-header h1,
+      body.mobile-screen-lock #app-header h1 {
+        font-size: 0.8125rem !important;
+      }
+
+      /* Lý thuyết control bar shrinks on scroll down (zero-jitter) */
+      #catalog-control-bar.mob-scrolled {
+        top: 46px !important;
+        padding: 0.375rem 0.5rem !important;
+        border-radius: 0.875rem !important;
+      }
+      #catalog-control-bar.mob-scrolled > div:first-child {
+        gap: 0 !important;
+      }
+      #catalog-control-bar.mob-scrolled #search-input {
+        padding-top: 0.375rem !important;
+        padding-bottom: 0.375rem !important;
+        font-size: 0.8125rem !important;
+      }
+      #catalog-control-bar.mob-scrolled #catalog-controls-extra {
+        display: none !important;
+      }
+      #catalog-control-bar.mob-scrolled #radical-bar {
+        display: none !important;
+      }
+      /* When user taps Lọc while scrolled down, open filter panel as floating overlay (0px layout shift!) */
+      #catalog-control-bar.mob-scrolled.mob-filter-popover #catalog-controls-extra {
+        display: flex !important;
+        position: absolute !important;
+        top: calc(100% + 6px) !important;
+        left: 0 !important;
+        right: 0 !important;
+        z-index: 30 !important;
+        background: rgba(255, 255, 255, 0.98) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        border: 1px solid rgba(27, 54, 93, 0.18) !important;
+        border-radius: 1rem !important;
+        padding: 0.625rem !important;
+        box-shadow: 0 18px 40px -10px rgba(15, 23, 42, 0.22) !important;
+        animation: popIn 0.16s ease-out !important;
+      }
+      #catalog-control-bar.mob-scrolled.mob-filter-popover #btn-mob-expand-controls {
+        background-color: #1B365D !important;
+        color: #FFFFFF !important;
+        border-color: #1B365D !important;
+      }
+
+      /* 1-Screen Lock for Flashcard & Active Games */
+      html:has(body.mobile-screen-lock),
+      body.mobile-screen-lock {
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        overflow: hidden !important;
+        overscroll-behavior: none !important;
+        padding-bottom: 0 !important;
+      }
+      body.mobile-screen-lock:not(.fc-focus-mode) main {
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+        height: calc(100dvh - 2.625rem - 4rem - env(safe-area-inset-bottom, 0px)) !important;
+        max-height: calc(100dvh - 2.625rem - 4rem - env(safe-area-inset-bottom, 0px)) !important;
+        padding: 0.375rem 0.625rem !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      body.mobile-screen-lock.fc-focus-mode main {
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        padding: 0.5rem 0.75rem !important;
+        overflow: hidden !important;
+      }
+
+      /* Flashcard 1-screen flex layout */
+      body.mobile-screen-lock #tab-flashcard:not(.hidden) {
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.375rem !important;
+        position: relative !important;
+        overflow: hidden !important;
+      }
+      body.mobile-screen-lock #tab-flashcard > * {
+        margin-top: 0 !important;
+      }
+      body.fc-focus-mode #fc-mob-bar {
+        display: none !important;
+      }
+      #fc-controls-card {
+        display: none;
+      }
+      #fc-controls-card.mob-fc-open {
+        display: block !important;
+        position: absolute !important;
+        top: 2.65rem !important;
+        left: 0 !important;
+        right: 0 !important;
+        z-index: 35 !important;
+        max-height: 68dvh !important;
+        overflow-y: auto !important;
+        padding: 0.75rem !important;
+        box-shadow: 0 22px 48px -12px rgba(15, 23, 42, 0.25) !important;
+        border-color: rgba(27, 54, 93, 0.25) !important;
+      }
+      body.mobile-screen-lock #fc-stats-bar {
+        gap: 0.25rem !important;
+        flex-shrink: 0 !important;
+      }
+      body.mobile-screen-lock #fc-stats-bar > div {
+        padding: 0.25rem 0.25rem !important;
+        border-radius: 0.625rem !important;
+      }
+      body.mobile-screen-lock #fc-stats-bar > div > div:first-child {
+        font-size: 0.625rem !important;
+        line-height: 1.1 !important;
+      }
+      body.mobile-screen-lock #fc-stats-bar > div > div:last-child {
+        font-size: 0.9375rem !important;
+        line-height: 1.15 !important;
+      }
+      body.mobile-screen-lock #fc-stage-wrap {
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.375rem !important;
+        overflow: hidden !important;
+      }
+      body.mobile-screen-lock #fc-stage-wrap > * {
+        margin-top: 0 !important;
+      }
+      body.mobile-screen-lock #fc-progress-row {
+        font-size: 0.7rem !important;
+        flex-shrink: 0 !important;
+      }
+      body.mobile-screen-lock #fc-step-hint {
+        display: none !important;
+      }
+      body.mobile-screen-lock #fc-card {
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+        padding: 0.75rem 0.875rem !important;
+        border-radius: 1.25rem !important;
+        overflow: hidden !important;
+      }
+      body.mobile-screen-lock #fc-card-body {
+        padding: 0.25rem 0 !important;
+        gap: 0.375rem !important;
+        overflow-y: auto !important;
+        min-height: 0 !important;
+      }
+      body.mobile-screen-lock #fc-card-body > * {
+        margin-top: 0 !important;
+      }
+      body.mobile-screen-lock:not(.fc-focus-mode) .fc-kanji-hero {
+        font-size: clamp(4.75rem, 20vw, 6.5rem) !important;
+        line-height: 1 !important;
+      }
+      body.mobile-screen-lock:not(.fc-focus-mode) .fc-vocab-hero {
+        font-size: clamp(2.55rem, 11vw, 3.5rem) !important;
+        line-height: 1.35 !important;
+        padding-top: 0.35rem !important;
+      }
+      body.mobile-screen-lock:not(.fc-focus-mode) .fc-hv-hero {
+        font-size: clamp(1.45rem, 5.5vw, 1.85rem) !important;
+      }
+      body.mobile-screen-lock .fc-meaning-box {
+        min-height: 0 !important;
+      }
+      body.mobile-screen-lock .fc-meaning-box > div {
+        padding: 0.65rem 0.875rem !important;
+        border-radius: 0.875rem !important;
+      }
+      body.mobile-screen-lock .fc-meaning-text {
+        font-size: 1.0625rem !important;
+        line-height: 1.4 !important;
+      }
+      body.mobile-screen-lock:not(.fc-focus-mode) .fc-vocab-hv {
+        font-size: 0.95rem !important;
+      }
+      body.mobile-screen-lock:not(.fc-focus-mode) .fc-vocab-mean {
+        font-size: 1.3rem !important;
+        line-height: 1.35 !important;
+      }
+      body.mobile-screen-lock #fc-srs-actions {
+        flex-shrink: 0 !important;
+        gap: 0.375rem !important;
+      }
+      body.mobile-screen-lock #fc-srs-actions button {
+        padding-top: 0.5rem !important;
+        padding-bottom: 0.5rem !important;
+        border-radius: 0.875rem !important;
+      }
+      body.mobile-screen-lock #fc-nav-row {
+        flex-shrink: 0 !important;
+      }
+      body.mobile-screen-lock #fc-nav-row button {
+        padding-top: 0.5rem !important;
+        padding-bottom: 0.5rem !important;
+        border-radius: 0.75rem !important;
+      }
+
+      /* Active Game 1-screen flex layout */
+      body.mobile-screen-lock #tab-practice:not(.hidden) {
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+      }
+      body.mobile-screen-lock #tab-practice > * {
+        margin-top: 0 !important;
+      }
+      body.mobile-screen-lock #practice-stage:not(.hidden) {
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.375rem !important;
+        overflow: hidden !important;
+      }
+      body.mobile-screen-lock #practice-stage > * {
+        margin-top: 0 !important;
+      }
+      body.mobile-screen-lock #practice-stage > div:nth-child(2) {
+        padding: 0.375rem 0.5rem !important;
+        gap: 0.375rem !important;
+        border-radius: 0.875rem !important;
+        flex-shrink: 0 !important;
+      }
+      body.mobile-screen-lock #game-body {
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+        padding: 0.45rem 0.5rem !important;
+        border-radius: 1rem !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+      }
+      body.mobile-screen-lock #game-body > div {
+        width: 100%;
+      }
+      body.mobile-screen-lock #game-body .space-y-5 > :not([hidden]) ~ :not([hidden]),
+      body.mobile-screen-lock #game-body .space-y-4 > :not([hidden]) ~ :not([hidden]) {
+        margin-top: 0.4rem !important;
+      }
+      body.mobile-screen-lock #game-body .quiz-opt {
+        padding: 0.55rem 0.7rem !important;
+        border-radius: 0.875rem !important;
+      }
+      body.mobile-screen-lock #game-body .quiz-opt .font-jp {
+        font-size: 1.2rem !important;
+      }
+      body.mobile-screen-lock #game-body .match-cell {
+        height: 46px !important;
+        min-height: 46px !important;
+        max-height: 46px !important;
+        padding: 0.25rem 0.3rem !important;
+        border-radius: 0.7rem !important;
+        font-size: 0.72rem !important;
+        line-height: 1.15 !important;
+        overflow: hidden !important;
+      }
+      body.mobile-screen-lock #game-body .match-cell.font-jp {
+        font-size: 1.05rem !important;
+      }
+      body.mobile-screen-lock #game-body [id^="rad-puzzle-frame"] {
+        width: 6.25rem !important;
+        height: 6.25rem !important;
+        border-radius: 1rem !important;
+      }
+      body.mobile-screen-lock #game-body #rad-vocab-card {
+        padding: 0.35rem 0.75rem !important;
+        border-radius: 0.75rem !important;
+      }
+      body.mobile-screen-lock #game-body #rad-vocab-card > div:first-child {
+        font-size: 1.35rem !important;
+        line-height: 1.25 !important;
+      }
+      body.mobile-screen-lock #game-body #adv-tray {
+        gap: 0.35rem !important;
+        padding-top: 0 !important;
+      }
+      body.mobile-screen-lock #game-body .adv-tray-tile {
+        padding: 0.3rem !important;
+        border-radius: 0.75rem !important;
+      }
+      body.mobile-screen-lock #game-body .adv-tray-tile > div {
+        width: 2.25rem !important;
+        height: 2.25rem !important;
+      }
+      body.mobile-screen-lock #game-body .rad-clue-stack {
+        gap: 0.45rem !important;
+      }
+      body.mobile-screen-lock #game-body .rad-inst-text {
+        font-size: 0.6875rem !important;
+        line-height: 1.2 !important;
+      }
+    }
+
+  
+    /* === SPOTLIGHT GUIDED TOUR OVERLAY === */
+    #tour-spotlight {
+      position: fixed;
+      border-radius: 16px;
+      border: 2.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.72), 0 0 26px rgba(255, 255, 255, 0.28);
+      pointer-events: none;
+      z-index: 71;
+      transition: top 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #tour-card {
+      position: fixed;
+      z-index: 72;
+      width: min(calc(100vw - 24px), 350px);
+      transition: top 0.26s cubic-bezier(0.22, 1, 0.36, 1), left 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+  
+    /* === STREAK FIRE PROGRESS BAR === */
+    @keyframes fireGradientFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes flameFlicker {
+      0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(-4deg); filter: drop-shadow(0 0 6px rgba(249,115,22,0.85)); }
+      35% { transform: translate(-50%, -56%) scale(1.16) rotate(4deg); filter: drop-shadow(0 0 11px rgba(239,68,68,0.95)); }
+      70% { transform: translate(-50%, -48%) scale(0.95) rotate(-2deg); filter: drop-shadow(0 0 8px rgba(250,204,21,0.9)); }
+    }
+    @keyframes emberRise {
+      0% { opacity: 0; transform: translate(0, 2px) scale(0.5); }
+      30% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--ex, 6px), -18px) scale(0.2); }
+    }
+    #game-progress-bar-wrap {
+      position: relative;
+      width: 100%;
+      padding: 4px 0 2px 0;
+      flex-shrink: 0;
+    }
+    #game-progress-track {
+      position: relative;
+      width: 100%;
+      height: 10px;
+      background: #E2E8F0;
+      border-radius: 9999px;
+      overflow: visible;
+    }
+    #game-progress-fill {
+      position: relative;
+      height: 100%;
+      width: 0%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #1B365D, #3B82F6);
+      transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s ease, box-shadow 0.4s ease;
+    }
+    #game-progress-fill.streak-warm {
+      background: linear-gradient(90deg, #10B981, #F59E0B, #FBBF24);
+      background-size: 200% 100%;
+      animation: fireGradientFlow 2.4s ease infinite;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
+    }
+    #game-progress-fill.streak-fire {
+      background: linear-gradient(90deg, #F59E0B, #EA580C, #FACC15, #F97316);
+      background-size: 250% 100%;
+      animation: fireGradientFlow 1.5s linear infinite;
+      box-shadow: 0 0 14px rgba(234, 88, 12, 0.68);
+    }
+    #game-progress-fill.streak-blaze {
+      background: linear-gradient(90deg, #DC2626, #F97316, #FDE047, #EF4444);
+      background-size: 280% 100%;
+      animation: fireGradientFlow 1.0s linear infinite;
+      box-shadow: 0 0 18px rgba(220, 38, 38, 0.85), 0 0 6px rgba(250, 204, 21, 0.8);
+    }
+    #game-progress-flame {
+      position: absolute;
+      right: -2px;
+      top: 50%;
+      pointer-events: none;
+      display: none;
+      font-size: 18px;
+      line-height: 1;
+      z-index: 5;
+      animation: flameFlicker 0.65s ease-in-out infinite;
+    }
+    #game-progress-fill.streak-fire #game-progress-flame,
+    #game-progress-fill.streak-blaze #game-progress-flame {
+      display: block;
+    }
+    #game-progress-fill.streak-blaze #game-progress-flame {
+      font-size: 22px;
+      animation-duration: 0.45s;
+    }
+    .fire-ember {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 4px;
+      height: 4px;
+      border-radius: 9999px;
+      background: #FDE047;
+      box-shadow: 0 0 5px #F97316;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #game-progress-fill.streak-fire .fire-ember,
+    #game-progress-fill.streak-blaze .fire-ember {
+      animation: emberRise 0.9s ease-out infinite;
+    }
+    .fire-ember.e1 { --ex: -8px; animation-delay: 0s !important; }
+    .fire-ember.e2 { --ex: 6px; animation-delay: 0.3s !important; background: #FB923C; }
+    .fire-ember.e3 { --ex: -2px; animation-delay: 0.6s !important; background: #FEF08A; }
+    @media (max-width: 639px) {
+      #game-progress-track { height: 8px; }
+      #game-progress-flame { font-size: 16px; }
+      #game-progress-fill.streak-blaze #game-progress-flame { font-size: 19px; }
+    }
+
+  
+    /* === GAME 5: 3x3 MEMORY FLIP CARDS === */
+    .flip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.625rem;
+      width: 100%;
+      max-width: 26rem;
+      margin: 0 auto;
+    }
+    .flip-tile {
+      perspective: 900px;
+      aspect-ratio: 1 / 1;
+      width: 100%;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-tile.is-flipped .flip-card-inner,
+    .flip-tile.is-matched .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0.5rem;
+      border: 2px solid #E2E8F0;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .flip-card-back {
+      background: linear-gradient(135deg, #1B365D 0%, #2A4E82 100%);
+      border-color: #1B365D;
+      color: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 4px 12px -2px rgba(27, 54, 93, 0.22);
+    }
+    .flip-tile:not(.is-flipped):not(.is-matched):hover .flip-card-back {
+      border-color: #7C3AED;
+      box-shadow: 0 8px 18px -4px rgba(124, 58, 237, 0.32);
+    }
+    .flip-card-front {
+      background: #FFFDF9;
+      border-color: #CBD5E1;
+      color: #1E293B;
+      transform: rotateY(180deg);
+      box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.12);
+    }
+    .flip-tile.is-matched {
+      opacity: 0.42;
+      filter: grayscale(0.85);
+      transition: opacity 0.25s ease, filter 0.25s ease;
+    }
+    .flip-tile.is-matched .flip-card-front {
+      background: #E2E8F0;
+      border-color: #CBD5E1;
+      color: #64748B;
+      box-shadow: none;
+    }
+    .match-cell-solved {
+      background-color: #E2E8F0 !important;
+      border-color: #CBD5E1 !important;
+      color: #64748B !important;
+      opacity: 0.42 !important;
+      filter: grayscale(0.85);
+      box-shadow: none !important;
+      cursor: default !important;
+    }
+    .flip-tile.is-mismatch .flip-card-front {
+      background: #FEF2F2;
+      border-color: #F87171;
+      color: #991B1B;
+    }
+    .flip-center-emblem {
+      aspect-ratio: 1 / 1;
+      border-radius: 1rem;
+      background: linear-gradient(135deg, #F5F3FF 0%, #EEF2FF 100%);
+      border: 2px dashed rgba(124, 58, 237, 0.32);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0.375rem;
+      user-select: none;
+    }
+    @media (max-width: 639px) {
+      .flip-grid {
+        gap: 0.45rem;
+        max-width: 19.5rem;
+      }
+      .flip-tile, .flip-center-emblem {
+        max-height: 92px;
+      }
+      .flip-card-face {
+        border-radius: 0.85rem;
+        padding: 0.35rem;
+      }
+    }
+
+  
+    /* === LOCK BACKGROUND PAGE SCROLL WHEN ANY KANJI/COMPARE MODAL IS OPEN === */
+    html.modal-scroll-lock,
+    body.modal-scroll-lock {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+    }
+    #kanji-modal,
+    #compare-modal,
+    #modal-stage,
+    #compare-modal .overflow-y-auto {
+      overscroll-behavior: contain;
+    }
+
+    #modal-stage {
+      overflow-x: hidden;
+    }
+    #modal-stage.modal-stage-dragging,
+    #modal-stage.modal-stage-dragging * {
+      cursor: grabbing !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+    }
+
+    /* === FULL-SCREEN EXPAND FOR BOTH KANJI DETAIL & COMPARE MODALS === */
+    #kanji-modal.modal-expanded,
+    #compare-modal.modal-expanded {
+      padding: 0 !important;
+    }
+    #kanji-modal.modal-expanded #kanji-modal-panel,
+    #compare-modal.modal-expanded #compare-modal-panel {
+      max-width: 100vw !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      border-radius: 0 !important;
+      border-width: 0 !important;
+    }
+
+    @keyframes cmpSwipeNudge {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(4px, 0, 0); }
+    }
+    .cmp-nudge-x {
+      display: inline-flex;
+      animation: cmpSwipeNudge 1.35s ease-in-out infinite;
+    }
+    #compare-cards-scroller {
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+
+    /* Distinct subtle theme for Cross-Comparison Modal (So sánh liên hệ) */
+    #compare-modal-panel {
+      background: linear-gradient(180deg, #F3F0EA 0%, #ECE7DD 100%) !important;
+      border-color: rgba(27, 54, 93, 0.2) !important;
+    }
+    #compare-modal-header {
+      background: linear-gradient(135deg, #1B365D 0%, #244575 100%) !important;
+      border-bottom-color: rgba(255, 255, 255, 0.14) !important;
+    }
+
+    /* === KANJI MODAL MOBILE: 60FPS NATIVE SCROLL + GPU-ONLY COMPACT STATIC DOCK === */
+    #modal-mob-compact-dock {
+      transform: translate3d(0, -110%, 0);
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    #modal-mob-compact-dock.is-visible {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    @media (max-width: 639px) {
+      #kanji-modal-header {
+        padding: 0.4rem 0.625rem !important;
+        flex-wrap: nowrap !important;
+        gap: 0.375rem !important;
+      }
+      #modal-stage {
+        padding: 0.5rem !important;
+        -webkit-overflow-scrolling: touch;
+      }
+      #modal-left > * {
+        margin-top: 0.4rem !important;
+      }
+      #modal-left > *:first-child {
+        margin-top: 0 !important;
+      }
+      #modal-left .modal-hero-card {
+        padding: 0.5rem 0.75rem !important;
+        border-radius: 1rem !important;
+      }
+      #modal-left #kanji-hero-box {
+        width: 7.75rem !important;
+        height: 7.75rem !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+      }
+      #modal-left #kanji-hero-box > span {
+        font-size: 4.5rem !important;
+      }
+      #modal-left .modal-hv-wrap {
+        margin-top: 0.35rem !important;
+        min-height: 1.85rem !important;
+      }
+      #modal-left .modal-hv-pill {
+        padding: 0.15rem 0.85rem !important;
+      }
+      #modal-left .modal-hv-text {
+        font-size: 1.15rem !important;
+      }
+      #modal-left .modal-meaning-card {
+        padding: 0.4rem 0.7rem !important;
+        border-radius: 0.875rem !important;
+      }
+      #modal-left .modal-meaning-text {
+        font-size: 0.85rem !important;
+        line-height: 1.3 !important;
+      }
+      #modal-left .modal-struct-card {
+        padding: 0.35rem 0.55rem !important;
+        border-radius: 0.875rem !important;
+      }
+      #modal-left .modal-readings-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.4rem !important;
+      }
+      #modal-left .modal-reading-box {
+        padding: 0.4rem 0.55rem !important;
+        border-radius: 0.875rem !important;
+      }
+      #modal-left .modal-reading-box.space-y-2\.5 > :not([hidden]) ~ :not([hidden]) {
+        margin-top: 0.25rem !important;
+      }
+      #modal-right {
+        padding: 0.75rem !important;
+      }
+      #modal-topic-strip {
+        padding: 0.3rem 0.5rem !important;
+      }
+    }
+
+
+    /* === COMPARE SVG STROKE CLASSES (LIGHT + DARK COMPATIBLE) === */
+    .cmp-kvg-guide { stroke: rgba(27, 54, 93, 0.14); }
+    .cmp-kvg-guide-hl { stroke: rgba(217, 70, 47, 0.22); }
+    .cmp-kvg-stroke { stroke: #1B365D; }
+    .cmp-kvg-stroke-hl { stroke: #D9462F; }
+
+    /* === SETTINGS TOGGLE SWITCH === */
+    .setting-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 44px;
+      height: 24px;
+      border-radius: 9999px;
+      background-color: #CBD5E1;
+      transition: background-color 0.2s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .setting-switch::after {
+      content: '';
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    input:checked + .setting-switch {
+      background-color: #1B365D;
+    }
+    input:checked + .setting-switch::after {
+      transform: translateX(20px);
+    }
+    html.dark-theme .setting-switch {
+      background-color: #334155;
+    }
+    html.dark-theme input:checked + .setting-switch {
+      background-color: #4F46E5;
+    }
+
+    /* === HIGH-CONTRAST DARK MODE (AUDITED EXHAUSTIVE CONTRAST + ANIMATED KANJI SVGs) === */
+    html.dark-theme {
+      color-scheme: dark;
+    }
+    html.dark-theme body,
+    html.dark-theme .bg-washi,
+    html.dark-theme .bg-washi\/70 {
+      background-color: #0B1120 !important;
+      color: #F1F5F9 !important;
+    }
+    html.dark-theme #app-header,
+    html.dark-theme #mobile-bottom-nav,
+    html.dark-theme #modal-mob-compact-dock,
+    html.dark-theme #compare-mob-footer,
+    html.dark-theme #modal-topic-strip {
+      background-color: rgba(15, 23, 42, 0.96) !important;
+      border-color: #263449 !important;
+    }
+
+    /* Elevated dark surfaces (covering all opacity variants cleanly) */
+    html.dark-theme .bg-white,
+    html.dark-theme .bg-white\/95,
+    html.dark-theme .bg-white\/90,
+    html.dark-theme .bg-white\/80,
+    html.dark-theme .bg-white\/60 {
+      background-color: #162033 !important;
+    }
+    html.dark-theme .bg-slate-50,
+    html.dark-theme .bg-slate-50\/90,
+    html.dark-theme .bg-slate-50\/80,
+    html.dark-theme .bg-slate-50\/70,
+    html.dark-theme .bg-slate-50\/60 {
+      background-color: #1C2940 !important;
+    }
+    html.dark-theme .bg-slate-100 {
+      background-color: #24334C !important;
+    }
+    html.dark-theme .bg-slate-200,
+    html.dark-theme .bg-slate-200\/80 {
+      background-color: #2E405E !important;
+    }
+    html.dark-theme .bg-slate-300 {
+      background-color: #3B4F70 !important;
+    }
+
+    /* Tinted semantic surfaces (ALL opacity variants audited!) */
+    html.dark-theme .bg-indigo-50,
+    html.dark-theme .bg-indigo-50\/35,
+    html.dark-theme .bg-indigo-50\/40,
+    html.dark-theme .bg-indigo-50\/60,
+    html.dark-theme .bg-indigo-50\/70,
+    html.dark-theme .bg-indigo-50\/75,
+    html.dark-theme .bg-indigo-50\/80,
+    html.dark-theme .bg-indigo-50\/95,
+    html.dark-theme .bg-indigo-100,
+    html.dark-theme .bg-indigoJp\/10 {
+      background-color: rgba(59, 130, 246, 0.16) !important;
+    }
+    html.dark-theme .bg-blue-50,
+    html.dark-theme .bg-blue-50\/30,
+    html.dark-theme .bg-blue-50\/40,
+    html.dark-theme .bg-blue-50\/50,
+    html.dark-theme .bg-blue-50\/60,
+    html.dark-theme .bg-sky-50 {
+      background-color: rgba(56, 189, 248, 0.15) !important;
+    }
+    html.dark-theme .bg-rose-50,
+    html.dark-theme .bg-rose-50\/35,
+    html.dark-theme .bg-rose-50\/80,
+    html.dark-theme .bg-rose-50\/95,
+    html.dark-theme .bg-red-50,
+    html.dark-theme .bg-red-50\/20,
+    html.dark-theme .bg-red-50\/25,
+    html.dark-theme .bg-red-50\/40,
+    html.dark-theme .bg-red-50\/70,
+    html.dark-theme .bg-red-50\/80,
+    html.dark-theme .bg-red-50\/85,
+    html.dark-theme .bg-red-50\/90,
+    html.dark-theme .bg-red-100 {
+      background-color: rgba(244, 63, 94, 0.16) !important;
+    }
+    html.dark-theme .bg-amber-50,
+    html.dark-theme .bg-amber-50\/70,
+    html.dark-theme .bg-amber-50\/80,
+    html.dark-theme .bg-amber-50\/85,
+    html.dark-theme .bg-amber-100 {
+      background-color: rgba(245, 158, 11, 0.16) !important;
+    }
+    html.dark-theme .bg-amber-200 {
+      background-color: rgba(245, 158, 11, 0.26) !important;
+    }
+    html.dark-theme .bg-emerald-50,
+    html.dark-theme .bg-emerald-50\/40,
+    html.dark-theme .bg-emerald-50\/50,
+    html.dark-theme .bg-emerald-50\/70,
+    html.dark-theme .bg-emerald-50\/80,
+    html.dark-theme .bg-emerald-50\/85,
+    html.dark-theme .bg-emerald-100 {
+      background-color: rgba(16, 185, 129, 0.16) !important;
+    }
+    html.dark-theme .bg-violet-50,
+    html.dark-theme .bg-purple-50,
+    html.dark-theme .bg-purple-50\/35 {
+      background-color: rgba(139, 92, 246, 0.16) !important;
+    }
+
+    /* Dark-friendly hover states (never flash pale white/yellow on hover) */
+    html.dark-theme .hover\:bg-white:hover,
+    html.dark-theme .hover\:bg-slate-50:hover,
+    html.dark-theme .hover\:bg-slate-50\/60:hover,
+    html.dark-theme .hover\:bg-slate-100:hover,
+    html.dark-theme .hover\:bg-slate-200:hover {
+      background-color: #2D3F5E !important;
+    }
+    html.dark-theme .hover\:bg-indigo-50:hover,
+    html.dark-theme .hover\:bg-indigo-50\/60:hover,
+    html.dark-theme .hover\:bg-indigo-50\/70:hover,
+    html.dark-theme .hover\:bg-blue-50\/30:hover,
+    html.dark-theme .hover\:bg-blue-50\/40:hover,
+    html.dark-theme .hover\:bg-blue-50\/50:hover,
+    html.dark-theme .hover\:bg-blue-50\/60:hover {
+      background-color: rgba(59, 130, 246, 0.25) !important;
+    }
+    html.dark-theme .hover\:bg-amber-100:hover,
+    html.dark-theme .hover\:bg-amber-200:hover {
+      background-color: rgba(245, 158, 11, 0.28) !important;
+    }
+    html.dark-theme .hover\:bg-red-50:hover,
+    html.dark-theme .hover\:bg-red-100:hover {
+      background-color: rgba(244, 63, 94, 0.26) !important;
+    }
+    html.dark-theme .hover\:bg-emerald-100:hover {
+      background-color: rgba(16, 185, 129, 0.26) !important;
+    }
+
+    /* Borders in dark mode */
+    html.dark-theme .border-slate-200,
+    html.dark-theme .border-slate-200\/90,
+    html.dark-theme .border-slate-200\/80,
+    html.dark-theme .border-slate-100,
+    html.dark-theme .border-slate-300 {
+      border-color: #2A3A54 !important;
+    }
+    html.dark-theme .border-indigoJp\/15,
+    html.dark-theme .border-indigoJp\/20,
+    html.dark-theme .border-indigoJp\/30,
+    html.dark-theme .border-indigoJp\/40,
+    html.dark-theme .border-indigoJp\/45 {
+      border-color: rgba(147, 197, 253, 0.36) !important;
+    }
+    html.dark-theme .border-indigo-200,
+    html.dark-theme .border-indigo-200\/90,
+    html.dark-theme .border-indigo-200\/80,
+    html.dark-theme .border-indigo-200\/70,
+    html.dark-theme .border-indigo-100 {
+      border-color: rgba(99, 102, 241, 0.4) !important;
+    }
+    html.dark-theme .border-rose-200,
+    html.dark-theme .border-rose-200\/90,
+    html.dark-theme .border-rose-200\/80,
+    html.dark-theme .border-rose-200\/70,
+    html.dark-theme .border-red-200,
+    html.dark-theme .border-red-200\/80 {
+      border-color: rgba(251, 113, 133, 0.4) !important;
+    }
+    html.dark-theme .border-amber-200,
+    html.dark-theme .border-amber-200\/90,
+    html.dark-theme .border-amber-200\/70,
+    html.dark-theme .border-amber-300 {
+      border-color: rgba(251, 191, 36, 0.4) !important;
+    }
+    html.dark-theme .border-emerald-200,
+    html.dark-theme .border-emerald-200\/70,
+    html.dark-theme .border-emerald-300 {
+      border-color: rgba(52, 211, 153, 0.4) !important;
+    }
+
+    /* High-contrast typography (WCAG AA/AAA on dark surfaces) */
+    html.dark-theme .text-slate-900,
+    html.dark-theme .text-slate-800 {
+      color: #F8FAFC !important;
+    }
+    html.dark-theme .text-slate-700 {
+      color: #E2E8F0 !important;
+    }
+    html.dark-theme .text-slate-600 {
+      color: #CBD5E1 !important;
+    }
+    html.dark-theme .text-slate-500,
+    html.dark-theme .text-slate-400 {
+      color: #94A3B8 !important;
+    }
+    html.dark-theme .text-indigoJp,
+    html.dark-theme .text-indigoJp\/80,
+    html.dark-theme .text-indigoJp\/70 {
+      color: #93C5FD !important;
+    }
+    html.dark-theme .text-vermilion,
+    html.dark-theme .text-vermilion\/90,
+    html.dark-theme .text-vermilion\/80 {
+      color: #FB7185 !important;
+    }
+    html.dark-theme .text-red-600,
+    html.dark-theme .text-red-700,
+    html.dark-theme .text-red-800,
+    html.dark-theme .text-red-900 {
+      color: #FCA5A5 !important;
+    }
+    html.dark-theme .text-emerald-600,
+    html.dark-theme .text-emerald-700,
+    html.dark-theme .text-emerald-800,
+    html.dark-theme .text-emerald-900,
+    html.dark-theme .text-matcha {
+      color: #6EE7B7 !important;
+    }
+    html.dark-theme .text-amber-600,
+    html.dark-theme .text-amber-700,
+    html.dark-theme .text-amber-800,
+    html.dark-theme .text-amber-900,
+    html.dark-theme .text-amber-950 {
+      color: #FDE68A !important;
+    }
+    html.dark-theme .text-sky-700 {
+      color: #7DD3FC !important;
+    }
+    html.dark-theme .text-violet-600,
+    html.dark-theme .text-violet-700 {
+      color: #C4B5FD !important;
+    }
+    html.dark-theme .hover\:text-slate-900:hover {
+      color: #FFFFFF !important;
+    }
+
+    /* Solid brand/action buttons always keep crisp white text */
+    html.dark-theme .bg-indigoJp {
+      background-color: #3B5BDB !important;
+    }
+    html.dark-theme .bg-vermilion {
+      background-color: #E11D48 !important;
+    }
+    html.dark-theme .bg-indigoJp,
+    html.dark-theme .bg-indigoJp *,
+    html.dark-theme .bg-vermilion,
+    html.dark-theme .bg-vermilion *,
+    html.dark-theme .bg-amber-600,
+    html.dark-theme .bg-emerald-600,
+    html.dark-theme .bg-sky-600,
+    html.dark-theme .bg-violet-600,
+    html.dark-theme .bg-purple-700,
+    html.dark-theme .bg-red-600,
+    html.dark-theme .bg-red-700,
+    html.dark-theme .text-white {
+      color: #FFFFFF !important;
+    }
+    html.dark-theme .hover\:bg-indigoJp:hover,
+    html.dark-theme .hover\:bg-indigoJp:hover * {
+      background-color: #4C6EF5 !important;
+      color: #FFFFFF !important;
+    }
+    html.dark-theme .hover\:bg-vermilion:hover,
+    html.dark-theme .hover\:bg-vermilion:hover * {
+      background-color: #F43F5E !important;
+      color: #FFFFFF !important;
+    }
+
+    /* Inputs & selects in dark mode */
+    html.dark-theme input[type="text"],
+    html.dark-theme input[type="search"],
+    html.dark-theme select {
+      background-color: #0F172A !important;
+      color: #F1F5F9 !important;
+      border-color: #334155 !important;
+    }
+    html.dark-theme input::placeholder {
+      color: #64748B !important;
+    }
+
+    /* Compare modal dark surface */
+    html.dark-theme #compare-modal-panel {
+      background: linear-gradient(180deg, #0F172A 0%, #0B1120 100%) !important;
+      border-color: rgba(148, 163, 184, 0.22) !important;
+    }
+    html.dark-theme #compare-modal-header {
+      background: linear-gradient(135deg, #1E3A5F 0%, #172554 100%) !important;
+    }
+
+    /* Animated Kanji SVGs (GIF động) & Ô Chữ Điền in Dark Mode */
+    html.dark-theme .kanji-grid-bg,
+    html.dark-theme .kanji-grid-box {
+      background-color: #0F172A !important;
+      border-color: rgba(147, 197, 253, 0.42) !important;
+    }
+    html.dark-theme .kanji-grid-bg::before,
+    html.dark-theme .kanji-grid-bg::after {
+      border-color: rgba(148, 163, 184, 0.26) !important;
+    }
+    html.dark-theme .kvg-guide {
+      stroke: rgba(148, 163, 184, 0.24) !important;
+    }
+    html.dark-theme .kvg-stroke {
+      stroke: #F1F5F9 !important;
+    }
+    html.dark-theme .kvg-stroke.drawing {
+      stroke: #FB7185 !important;
+    }
+    html.dark-theme .kvg-num {
+      fill: #FCD34D !important;
+    }
+    html.dark-theme .cmp-kvg-guide {
+      stroke: rgba(148, 163, 184, 0.22) !important;
+    }
+    html.dark-theme .cmp-kvg-guide-hl {
+      stroke: rgba(251, 113, 133, 0.32) !important;
+    }
+    html.dark-theme .cmp-kvg-stroke {
+      stroke: #E2E8F0 !important;
+    }
+    html.dark-theme .cmp-kvg-stroke-hl {
+      stroke: #FB7185 !important;
+    }
+
+    /* Furigana, Flip cards, Popovers & Feedback Toasts in Dark Mode */
+    html.dark-theme ruby rt {
+      color: #94A3B8;
+    }
+    html.dark-theme .flip-card-front {
+      background-color: #162033 !important;
+      border-color: #334155 !important;
+    }
+    html.dark-theme .kanji-card:hover {
+      border-color: #60A5FA !important;
+    }
+    html.dark-theme #quiz-inline-explain,
+    html.dark-theme #game-feedback {
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6) !important;
+    }
+
+    /* Game 3 (Kết cấu chữ Hán) SVG pieces & puzzle box high-contrast in Dark Mode */
+    html.dark-theme svg.rad-opt-svg[stroke="#1B365D"] {
+      stroke: #F1F5F9 !important;
+    }
+    html.dark-theme svg.rad-opt-svg[stroke="#C84B31"] {
+      stroke: #FB7185 !important;
+    }
+    html.dark-theme #rad-visible-layer,
+    html.dark-theme [id^="adv-direct-strokes-"] {
+      stroke: #F1F5F9 !important;
+    }
+    html.dark-theme #rad-missing-strokes,
+    html.dark-theme [id^="adv-slot-strokes-"] {
+      stroke: #FB7185 !important;
+    }
+    html.dark-theme #rad-puzzle-svg rect[stroke="#E2E8F0"],
+    html.dark-theme [id^="rad-puzzle-svg-"] rect[stroke="#E2E8F0"] {
+      stroke: rgba(148, 163, 184, 0.25) !important;
+    }
+    html.dark-theme #rad-puzzle-svg line[stroke="#CBD5E1"],
+    html.dark-theme [id^="rad-puzzle-svg-"] line[stroke="#CBD5E1"] {
+      stroke: rgba(148, 163, 184, 0.28) !important;
+    }
+    html.dark-theme .adv-slot-rect[stroke="#1B365D"] {
+      stroke: #93C5FD !important;
+      fill: rgba(147, 197, 253, 0.12) !important;
+    }
+    html.dark-theme .adv-slot-rect[stroke="#C84B31"] {
+      stroke: #FB7185 !important;
+      fill: rgba(251, 113, 133, 0.12) !important;
+    }
+    html.dark-theme .adv-slot-rect[stroke="#2D7D5F"] {
+      stroke: #34D399 !important;
+      fill: rgba(52, 211, 153, 0.12) !important;
+    }
+    html.dark-theme .adv-slot-rect[stroke="#7C3AED"] {
+      stroke: #C4B5FD !important;
+      fill: rgba(196, 181, 253, 0.12) !important;
+    }
+
+    /* Game 1 (Nối cột) & Game 5 (Lật thẻ) solved/matched grayed-out state in Dark Mode */
+    html.dark-theme .match-cell-solved {
+      background-color: #0F172A !important;
+      border-color: #1E293B !important;
+      color: #64748B !important;
+      opacity: 0.36 !important;
+      filter: grayscale(0.9);
+    }
+    html.dark-theme .flip-tile.is-matched {
+      opacity: 0.36 !important;
+      filter: grayscale(0.9);
+    }
+    html.dark-theme .flip-tile.is-matched .flip-card-front {
+      background: #0F172A !important;
+      border-color: #1E293B !important;
+      color: #64748B !important;
+      box-shadow: none !important;
+    }
+    html.dark-theme .flip-center-emblem {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.16) 0%, rgba(139, 92, 246, 0.14) 100%) !important;
+      border-color: rgba(167, 139, 250, 0.38) !important;
+    }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80 shadow-sm">
+  <header id="app-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80 shadow-sm">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <img src="https://moemoego2026.github.io/Kanji_N3_Moe/favicon.png" alt="Kanji N3 Moe Studio" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover shadow-sm shrink-0 bg-white border border-slate-200/80" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');" /><div class="hidden w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-indigoJp text-white flex items-center justify-center font-jp font-black text-lg shadow-sm shrink-0">漢</div>
@@ -316,20 +1512,30 @@
         </div>
       </div>
 
-      <nav id="main-nav" class="hidden sm:flex items-center bg-slate-100 p-1 rounded-xl gap-1 shrink-0" role="tablist">
-        <button id="nav-present" data-tab="present" class="nav-btn px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-indigoJp shadow-sm">
-          <i data-lucide="presentation" class="w-4 h-4"></i>
-          <span>Lý thuyết</span>
+      <div class="flex items-center gap-2 shrink-0">
+        <nav id="main-nav" class="hidden sm:flex items-center bg-slate-100 p-1 rounded-xl gap-1 shrink-0" role="tablist">
+          <button id="nav-present" data-tab="present" class="nav-btn px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-indigoJp shadow-sm">
+            <i data-lucide="presentation" class="w-4 h-4"></i>
+            <span>Lý thuyết</span>
+          </button>
+          <button id="nav-flashcard" data-tab="flashcard" class="nav-btn px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            <span>Flashcard</span>
+          </button>
+          <button id="nav-practice" data-tab="practice" class="nav-btn px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+            <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+            <span>Luyện tập</span>
+          </button>
+        </nav>
+        <button id="btn-app-tour" type="button" title="Hướng dẫn sử dụng" aria-label="Hướng dẫn sử dụng"
+          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-indigoJp text-slate-600 hover:text-white border border-slate-200/80 active:scale-95 transition flex items-center justify-center shrink-0">
+          <i data-lucide="help-circle" class="w-4 h-4 sm:w-[18px] sm:h-[18px]"></i>
         </button>
-        <button id="nav-flashcard" data-tab="flashcard" class="nav-btn px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
-          <i data-lucide="layers" class="w-4 h-4"></i>
-          <span>Flashcard</span>
+        <button id="btn-app-settings" type="button" title="Cài đặt" aria-label="Cài đặt"
+          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-indigoJp text-slate-600 hover:text-white border border-slate-200/80 active:scale-95 transition flex items-center justify-center shrink-0">
+          <i data-lucide="settings" class="w-4 h-4 sm:w-[18px] sm:h-[18px]"></i>
         </button>
-        <button id="nav-practice" data-tab="practice" class="nav-btn px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
-          <i data-lucide="gamepad-2" class="w-4 h-4"></i>
-          <span>Luyện tập</span>
-        </button>
-      </nav>
+      </div>
     </div>
   </header>
 
@@ -359,18 +1565,25 @@
       <!-- Control Bar (Sticky below top header while browsing) -->
       <div id="catalog-control-bar" class="sticky top-[60px] sm:top-[72px] z-20 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200/90 p-2.5 sm:p-3.5 shadow-md space-y-2.5 sm:space-y-3">
         <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-          <!-- Search -->
-          <div class="relative flex-1 max-w-md">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-            <input id="search-input" type="text" placeholder="Tìm chữ Hán, âm Hán Việt, nghĩa, bộ thủ, ví dụ..."
-              class="w-full pl-10 pr-9 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigoJp/25 focus:border-indigoJp transition" />
-            <button id="search-clear" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-0.5">
-              <i data-lucide="x" class="w-4 h-4"></i>
+          <!-- Search + Mobile Filter Toggle -->
+          <div class="flex items-center gap-1.5 flex-1 max-w-md">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="search-input" type="text" placeholder="Tìm chữ Hán, âm Hán Việt, nghĩa, bộ thủ, ví dụ..."
+                class="w-full pl-10 pr-9 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigoJp/25 focus:border-indigoJp transition" />
+              <button id="search-clear" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-0.5">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <button id="btn-mob-expand-controls" type="button" title="Mở rộng / thu gọn bộ lọc" aria-label="Mở rộng hoặc thu gọn bộ lọc"
+              class="sm:hidden shrink-0 px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-indigoJp border border-slate-200 flex items-center gap-1 text-xs font-bold transition">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+              <span>Lọc</span>
             </button>
           </div>
 
           <!-- Sort & Toggles -->
-          <div class="flex flex-wrap items-center gap-2">
+          <div id="catalog-controls-extra" class="flex flex-wrap items-center gap-2">
             <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
               <span class="text-xs text-slate-500 font-medium">Sắp xếp:</span>
               <select id="sort-select" class="bg-transparent text-xs sm:text-sm font-semibold text-indigoJp focus:outline-none cursor-pointer">
@@ -392,10 +1605,6 @@
               <span class="text-xs sm:text-sm font-medium text-slate-700">Hiện từ nâng cao</span>
             </label>
 
-            <button id="btn-start-slideshow" class="px-3.5 py-1.5 rounded-xl bg-vermilion text-white text-xs sm:text-sm font-semibold hover:bg-red-700 transition flex items-center gap-1.5 shadow-sm">
-              <i data-lucide="play" class="w-3.5 h-3.5"></i>
-              <span>Trình chiếu ngay</span>
-            </button>
           </div>
         </div>
 
@@ -431,28 +1640,42 @@
 
     <!-- ===================== TAB 2: FLASHCARD ===================== -->
     <section id="tab-flashcard" class="hidden space-y-5">
+      <!-- Mobile Compact Flashcard Bar -->
+      <div id="fc-mob-bar" class="sm:hidden flex items-center justify-between gap-2 bg-white rounded-xl border border-slate-200/90 px-2.5 py-1.5 shadow-xs shrink-0">
+        <span id="fc-mob-summary" class="text-[11px] font-bold text-indigoJp truncate flex-1">Từ vựng · Lướt xem · Tất cả 10 chủ đề</span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-fc-mob-toggle" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-indigoJp text-[11px] font-bold flex items-center gap-1 border border-slate-200/80 transition">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+            <span>Bộ lọc</span>
+          </button>
+          <button id="btn-fc-mob-focus" type="button" title="Chế độ tập trung" aria-label="Chế độ tập trung" class="p-1.5 rounded-lg bg-indigoJp text-white active:scale-95 transition">
+            <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
       <!-- Flashcard Controls -->
       <div id="fc-controls-card" class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <!-- Type Switcher -->
           <div class="flex items-center bg-slate-100 p-1 rounded-xl gap-1">
-            <button id="fc-type-kanji" class="fc-type-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigoJp shadow-sm transition">
-              Flashcard Chữ Hán
+            <button id="fc-type-vocab" data-type="vocab" class="fc-type-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigoJp shadow-sm transition">
+              Flashcard từ vựng
             </button>
-            <button id="fc-type-vocab" class="fc-type-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
-              Flashcard Từ ví dụ
+            <button id="fc-type-kanji" data-type="kanji" class="fc-type-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+              Flashcard Kanji đơn
             </button>
           </div>
 
           <!-- Study vs View Mode -->
           <div class="flex items-center bg-slate-100 p-1 rounded-xl gap-1">
-            <button id="fc-mode-srs" class="fc-mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-matcha shadow-sm transition flex items-center gap-1.5">
-              <i data-lucide="brain" class="w-3.5 h-3.5"></i>
-              <span>Chế độ Học (Quên/Nhớ)</span>
-            </button>
-            <button id="fc-mode-view" class="fc-mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+            <button id="fc-mode-view" data-mode="view" class="fc-mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigoJp shadow-sm transition flex items-center gap-1.5">
               <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-              <span>Chế độ View (Lướt xem)</span>
+              <span>Chế độ lướt xem</span>
+            </button>
+            <button id="fc-mode-srs" data-mode="srs" class="fc-mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+              <i data-lucide="brain" class="w-3.5 h-3.5"></i>
+              <span>Chế độ Học</span>
             </button>
           </div>
         </div>
@@ -533,7 +1756,7 @@
       <div id="fc-stage-wrap" class="max-w-2xl mx-auto space-y-4 transition-all duration-200">
         <div id="fc-progress-row" class="fc-focus-dim flex items-center justify-between text-xs sm:text-sm text-slate-500 px-1">
           <span id="fc-progress-text">Thẻ 1 / 291</span>
-          <span id="fc-step-hint" class="font-medium text-indigoJp">Nhấn Space hoặc bấm vào thẻ để mở dần thông tin</span>
+          <span id="fc-step-hint" class="hidden"></span>
         </div>
 
         <div id="fc-card" class="bg-white rounded-3xl border-2 border-slate-200/90 shadow-lg p-5 sm:p-10 min-h-[300px] sm:min-h-[390px] flex flex-col items-center justify-between cursor-pointer select-none transition hover:border-indigoJp/40 relative">
@@ -553,31 +1776,28 @@
 
         <!-- Action Controls Below Card -->
         <div id="fc-srs-actions" class="grid grid-cols-3 gap-2 sm:gap-2.5">
-          <button id="btn-fc-forgot" class="py-3 px-2 sm:px-4 rounded-2xl bg-red-50 hover:bg-red-100 active:scale-95 border border-red-200 text-red-700 font-bold text-xs sm:text-sm transition flex flex-col items-center">
+          <button id="btn-fc-forgot" class="py-2.5 sm:py-3 px-2 sm:px-4 rounded-2xl bg-red-50 hover:bg-red-100 active:scale-95 border border-red-200 text-red-700 font-bold text-xs sm:text-sm transition flex items-center justify-center">
             <span>Quên</span>
-            <span class="hidden sm:inline text-[11px] font-normal opacity-75">Phím 1 · Ôn lại</span>
           </button>
-          <button id="btn-fc-unsure" class="py-3 px-2 sm:px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 active:scale-95 border border-amber-200 text-amber-800 font-bold text-xs sm:text-sm transition flex flex-col items-center">
+          <button id="btn-fc-unsure" class="py-2.5 sm:py-3 px-2 sm:px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 active:scale-95 border border-amber-200 text-amber-800 font-bold text-xs sm:text-sm transition flex items-center justify-center">
             <span>Chưa chắc</span>
-            <span class="hidden sm:inline text-[11px] font-normal opacity-75">Phím 2</span>
           </button>
-          <button id="btn-fc-known" class="py-3 px-2 sm:px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 active:scale-95 border border-emerald-200 text-emerald-800 font-bold text-xs sm:text-sm transition flex flex-col items-center">
+          <button id="btn-fc-known" class="py-2.5 sm:py-3 px-2 sm:px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 active:scale-95 border border-emerald-200 text-emerald-800 font-bold text-xs sm:text-sm transition flex items-center justify-center">
             <span>Nhớ rồi</span>
-            <span class="hidden sm:inline text-[11px] font-normal opacity-75">Phím 3</span>
           </button>
         </div>
 
         <!-- Navigation Buttons -->
-        <div class="flex items-center justify-between gap-2 sm:gap-3">
+        <div id="fc-nav-row" class="flex items-center justify-between gap-2 sm:gap-3">
           <button id="btn-fc-prev" class="fc-focus-dim px-3 sm:px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 active:scale-95 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1">
             <i data-lucide="chevron-left" class="w-4 h-4"></i>
-            <span>Trước<span class="hidden sm:inline"> (←)</span></span>
+            <span>Trước</span>
           </button>
           <button id="btn-fc-reveal" class="flex-1 sm:flex-none px-4 sm:px-5 py-2.5 rounded-xl bg-indigoJp hover:bg-indigoSoft active:scale-95 text-white text-xs sm:text-sm font-semibold transition shadow-sm">
-            Mở thông tin<span class="hidden sm:inline"> (Space)</span>
+            Mở thông tin
           </button>
           <button id="btn-fc-next" class="fc-focus-dim px-3 sm:px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 active:scale-95 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1">
-            <span>Thẻ sau (→)</span>
+            <span>Thẻ sau</span>
             <i data-lucide="chevron-right" class="w-4 h-4"></i>
           </button>
         </div>
@@ -638,16 +1858,18 @@
               <h2 class="text-lg font-bold text-slate-900">1. Nối cột (2 & 3 cột)</h2>
               <p class="text-xs sm:text-sm text-slate-600">Ghép cặp chữ Hán hoặc từ ví dụ với âm Hán Việt, cách đọc và nghĩa. Hỗ trợ chế độ 3 cột tính điểm khi khớp đủ cả 3!</p>
               <div class="pt-1">
-                <label class="block text-xs font-semibold text-slate-500 mb-1">Kiểu nối cột:</label>
-                <select id="match-mode-select" class="w-full text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-medium text-slate-800 focus:outline-none">
-                  <option value="kanji-hv">2 cột: Chữ Hán ↔ Âm Hán Việt</option>
-                  <option value="kanji-mean">2 cột: Chữ Hán ↔ Nghĩa</option>
-                  <option value="vocab-read">2 cột: Từ ví dụ ↔ Cách đọc</option>
-                  <option value="vocab-mean">2 cột: Từ ví dụ ↔ Nghĩa</option>
-                  <option value="vocab-both">2 cột: Từ ví dụ ↔ Cách đọc & Nghĩa</option>
-                  <option value="triple">3 cột: Từ ví dụ + Âm đọc + Nghĩa</option>
-                  <option value="audio-vocab">2 cột: Audio phát âm ↔ Từ ví dụ</option>
-                </select>
+                <input type="hidden" id="match-mode-select" value="vocab-read" />
+                <button id="btn-match-mode-picker" type="button"
+                  class="w-full text-left bg-slate-50 hover:bg-indigo-50/70 border border-slate-200 hover:border-indigoJp/40 rounded-xl px-3.5 py-2.5 transition flex items-center justify-between gap-2 group">
+                  <div class="min-w-0">
+                    <div class="text-[11px] font-semibold text-slate-500">Chế độ nối cột</div>
+                    <div id="match-mode-current-label" class="text-xs sm:text-sm font-bold text-indigoJp truncate">1. Từ vựng ↔ Cách đọc</div>
+                  </div>
+                  <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 group-hover:border-indigoJp/30 text-[11px] font-bold text-indigoJp shadow-2xs">
+                    <span>Chọn chế độ</span>
+                    <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                  </span>
+                </button>
               </div>
             </div>
             <button id="btn-start-match" class="w-full py-2.5 rounded-xl bg-indigoJp hover:bg-indigoSoft text-white font-semibold text-sm transition shadow-sm">
@@ -719,11 +1941,46 @@
               Bắt đầu Luyện nghe
             </button>
           </div>
+
+          <!-- Game 5: 3x3 Memory Flip Cards -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="w-11 h-11 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center">
+                <i data-lucide="grid-3x3" class="w-6 h-6"></i>
+              </div>
+              <h2 class="text-lg font-bold text-slate-900">5. Lật thẻ ghi nhớ (3×3)</h2>
+              <p class="text-xs sm:text-sm text-slate-600">Lật từng cặp thẻ khớp nhau trên lưới 9 ô (4 cặp + ô trung tâm). Khớp sai thẻ sẽ tự úp lại để bạn ghi nhớ vị trí và tìm tiếp!</p>
+              <div class="pt-1">
+                <label class="block text-xs font-semibold text-slate-500 mb-1.5">Chế độ lật thẻ:</label>
+                <input type="hidden" id="flip-mode-select" value="flip-read" />
+                <div id="flip-mode-pills" class="flex flex-wrap gap-1.5">
+                  <button type="button" data-flip-mode="flip-read" class="flip-mode-pill px-2.5 py-1.5 rounded-xl text-xs font-bold border transition bg-violet-600 text-white border-violet-600 shadow-2xs">1. Từ vựng ↔ Cách đọc</button>
+                  <button type="button" data-flip-mode="flip-mean" class="flip-mode-pill px-2.5 py-1.5 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">2. Từ vựng ↔ Nghĩa</button>
+                  <button type="button" data-flip-mode="flip-audio" class="flip-mode-pill px-2.5 py-1.5 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">3. Audio ↔ Từ vựng</button>
+                </div>
+              </div>
+            </div>
+            <button id="btn-start-flip" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-semibold text-sm transition shadow-sm">
+              Bắt đầu Lật thẻ
+            </button>
+          </div>
         </div>
       </div>
 
       <!-- Active Game Stage -->
       <div id="practice-stage" class="hidden space-y-4">
+        <!-- Full-Width Streak Fire Progress Bar -->
+        <div id="game-progress-bar-wrap">
+          <div id="game-progress-track">
+            <div id="game-progress-fill">
+              <span id="game-progress-flame" aria-hidden="true">🔥</span>
+              <span class="fire-ember e1" aria-hidden="true"></span>
+              <span class="fire-ember e2" aria-hidden="true"></span>
+              <span class="fire-ember e3" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+
         <!-- Stage Top Bar -->
         <div class="bg-white rounded-2xl border border-slate-200/80 px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
@@ -763,8 +2020,7 @@
         <!-- Game Body -->
         <div id="game-body" class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-sm"></div>
 
-        <!-- Post-Answer Full Vocab Feedback Card -->
-        <div id="game-feedback" class="hidden rounded-2xl border-2 p-5 animate-pop space-y-3"></div>
+
       </div>
 
       <!-- End-of-Round Summary & Missed Questions Review -->
@@ -776,7 +2032,7 @@
   <div id="kanji-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4 transition-opacity duration-200">
     <div id="kanji-modal-panel" class="bg-washi w-full max-w-6xl h-[100dvh] sm:h-auto sm:max-h-[95vh] rounded-none sm:rounded-3xl shadow-2xl sm:border border-slate-200 flex flex-col overflow-hidden will-change-transform">
       <!-- Modal Header -->
-      <div class="bg-white border-b border-slate-200 px-3 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div id="kanji-modal-header" class="bg-white border-b border-slate-200 px-3 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2">
           <button id="modal-prev" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="Chữ trước (PageUp)">
             <i data-lucide="chevron-left" class="w-4 h-4"></i>
@@ -799,23 +2055,25 @@
             <span id="compare-btn-label">So sánh liên hệ</span>
           </button>
 
-          <!-- Presentation Mode Toggle -->
-          <button id="btn-toggle-present-mode" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center gap-1.5 bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100">
+          <!-- Presentation Mode Toggle (Icon-Only) -->
+          <button id="btn-toggle-present-mode" type="button" class="hidden sm:flex p-2 rounded-xl border transition items-center justify-center bg-slate-100 border-slate-200 text-slate-600 hover:bg-slate-200" title="Bật/tắt chế độ trình chiếu" aria-label="Bật/tắt chế độ trình chiếu">
             <i data-lucide="monitor-play" class="w-4 h-4"></i>
-            <span id="present-mode-label">Chế độ trình chiếu: TẮT</span>
           </button>
 
-          <!-- Customize Reveal Order -->
-          <button id="btn-open-order" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5" title="Tùy chỉnh thứ tự xuất hiện khi trình chiếu">
+          <!-- Customize Reveal Order (Icon-Only) -->
+          <button id="btn-open-order" type="button" class="hidden sm:flex p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition items-center justify-center" title="Tùy chỉnh thứ tự xuất hiện khi trình chiếu" aria-label="Tùy chỉnh thứ tự xuất hiện khi trình chiếu">
             <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
-            <span class="hidden sm:inline">Thứ tự hiện</span>
           </button>
 
           <!-- Gray Words Toggle inside Modal -->
-          <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer select-none">
+          <label class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer select-none">
             <input id="modal-gray-toggle" type="checkbox" class="w-3.5 h-3.5 accent-indigoJp cursor-pointer" />
             <span class="text-xs font-semibold text-slate-600">Từ nâng cao</span>
           </label>
+
+          <button id="btn-modal-expand" type="button" class="hidden sm:flex p-2 rounded-xl bg-slate-100 hover:bg-indigoJp hover:text-white text-slate-600 transition items-center justify-center" title="Phóng to toàn màn hình" aria-label="Phóng to toàn màn hình">
+            <i data-lucide="maximize-2" class="w-4 h-4"></i>
+          </button>
 
           <button id="modal-close" class="p-2 rounded-xl bg-slate-100 hover:bg-red-100 hover:text-red-700 text-slate-600 transition" title="Đóng (Esc)">
             <i data-lucide="x" class="w-5 h-5"></i>
@@ -823,19 +2081,125 @@
         </div>
       </div>
 
-      <!-- Modal Main Content: Split 2-Column Teaching Stage -->
-      <div id="modal-stage" class="flex-1 overflow-y-auto p-3 sm:p-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
-          <!-- Left Column: Core Kanji Info (5 cols) -->
-          <div id="modal-left" class="lg:col-span-5 space-y-3.5 sm:space-y-4"></div>
+      <!-- Modal Main Content Wrapper (GPU-accelerated floating compact dock + native 60fps scroll stage) -->
+      <div class="relative flex-1 min-h-0 flex flex-col overflow-hidden">
+        <!-- Mobile Compact Static Kanji Dock (GPU translate3d only, ZERO layout reflow!) -->
+        <button id="modal-mob-compact-dock" type="button" title="Chạm để cuộn về đầu xem nét viết & chi tiết"
+          class="sm:hidden flex absolute top-0 inset-x-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-md px-3 py-2 items-center gap-2.5 text-left">
+          <div id="mob-dock-kanji" class="w-11 h-11 rounded-xl border-2 border-indigoJp/40 kanji-grid-bg flex items-center justify-center font-jp text-2xl font-black text-indigoJp shrink-0 leading-none"></div>
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex items-center gap-1.5">
+              <span id="mob-dock-hv" class="px-2 py-0.5 rounded-md bg-red-50 border border-red-200/80 text-xs font-black text-vermilion tracking-wide uppercase"></span>
+              <span id="mob-dock-strokes" class="text-[10px] font-semibold text-slate-400"></span>
+            </div>
+            <div id="mob-dock-readings" class="flex items-center gap-1.5 overflow-x-auto text-[11px] leading-none"></div>
+          </div>
+          <span class="shrink-0 w-7 h-7 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center">
+            <i data-lucide="chevron-up" class="w-4 h-4"></i>
+          </span>
+        </button>
 
-          <!-- Right Column: Prominent Example Words Showcase (7 cols) -->
-          <div id="modal-right" class="lg:col-span-7 bg-white rounded-2xl border-2 border-indigoJp/15 shadow-sm p-3.5 sm:p-6 space-y-3.5 sm:space-y-4"></div>
+        <!-- Native Single Scrollable Stage -->
+        <div id="modal-stage" class="flex-1 overflow-y-auto p-2.5 sm:p-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5 items-start">
+            <!-- Left Column: Core Kanji Info (5 cols) -->
+            <div id="modal-left" class="lg:col-span-5 space-y-3.5 sm:space-y-4"></div>
+
+            <!-- Right Column: Prominent Example Words Showcase (7 cols) -->
+            <div id="modal-right" class="lg:col-span-7 bg-white rounded-2xl border-2 border-indigoJp/15 shadow-sm p-3.5 sm:p-6 space-y-3.5 sm:space-y-4"></div>
+          </div>
         </div>
       </div>
 
       <!-- Subtle Bottom Horizontal Navigation Strip (same topic Kanji, lights up on hover) -->
       <div id="modal-topic-strip" class="topic-strip bg-white/95 border-t border-slate-200/80 px-4 py-2 shrink-0 flex items-center gap-1.5 overflow-x-auto"></div>
+    </div>
+  </div>
+
+  <!-- ===================== APP SETTINGS MODAL (CÀI ĐẶT) ===================== -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-[72] bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-pop">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-200/80 text-indigoJp flex items-center justify-center">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+          </div>
+          <h3 class="font-extrabold text-slate-900 text-base">Cài đặt</h3>
+        </div>
+        <button id="settings-close" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 transition" title="Đóng (Esc)" aria-label="Đóng">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-3.5">
+        <!-- 1. Audio TTS Toggle -->
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigoJp border border-indigo-200/70 flex items-center justify-center shrink-0">
+              <i data-lucide="volume-2" class="w-4 h-4"></i>
+            </span>
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-slate-800">Tự động phát âm</div>
+              <div class="text-xs text-slate-500">Tự đọc khi lật thẻ, trình chiếu & trả lời đúng (bấm loa vẫn phát)</div>
+            </div>
+          </div>
+          <input id="set-audio-toggle" type="checkbox" class="sr-only" checked />
+          <span class="setting-switch"></span>
+        </label>
+
+        <!-- 2. Sound Effects (SFX) Toggle -->
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/70 flex items-center justify-center shrink-0">
+              <i data-lucide="music" class="w-4 h-4"></i>
+            </span>
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-slate-800">Âm thanh hiệu ứng</div>
+              <div class="text-xs text-slate-500">Tiếng báo đúng/sai, lật thẻ và hoàn thành</div>
+            </div>
+          </div>
+          <input id="set-sfx-toggle" type="checkbox" class="sr-only" checked />
+          <span class="setting-switch"></span>
+        </label>
+
+        <!-- 3. Confetti Encouragement Toggle -->
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/70 flex items-center justify-center shrink-0">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+            </span>
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-slate-800">Hiệu ứng khích lệ (Pháo giấy)</div>
+              <div class="text-xs text-slate-500">Bắn pháo giấy chúc mừng khi thắng & đạt chuỗi</div>
+            </div>
+          </div>
+          <input id="set-confetti-toggle" type="checkbox" class="sr-only" checked />
+          <span class="setting-switch"></span>
+        </label>
+
+        <!-- 4. Light / Dark Mode Switcher -->
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-rose-50 text-vermilion border border-rose-200/70 flex items-center justify-center shrink-0">
+              <i data-lucide="sun-moon" class="w-4 h-4"></i>
+            </span>
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-slate-800">Chế độ giao diện</div>
+              <div class="text-xs text-slate-500">Tối ưu độ tương phản chữ & nét viết động</div>
+            </div>
+          </div>
+          <div class="inline-flex items-center bg-slate-200/80 p-1 rounded-xl gap-1 shrink-0">
+            <button id="btn-theme-light" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 bg-white text-indigoJp shadow-xs">
+              <i data-lucide="sun" class="w-3.5 h-3.5"></i>
+              <span>Sáng</span>
+            </button>
+            <button id="btn-theme-dark" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 text-slate-600">
+              <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+              <span>Tối</span>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -860,43 +2224,53 @@
   </div>
 
   <!-- ===================== CROSS-COMPARISON MODAL (SO SÁNH LIÊN HỆ) ===================== -->
-  <div id="compare-modal" class="hidden fixed inset-0 z-[65] bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div id="compare-modal-panel" class="bg-washi w-full max-w-[96vw] xl:max-w-[1440px] max-h-[95dvh] rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-pop">
-      <!-- Header -->
-      <div class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
-        <div class="flex flex-wrap items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 text-vermilion flex items-center justify-center shrink-0">
+  <div id="compare-modal" class="hidden fixed inset-0 z-[65] bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-1.5 sm:p-4">
+    <div id="compare-modal-panel" class="bg-washi w-full max-w-[96vw] xl:max-w-[1440px] max-h-[96dvh] sm:max-h-[95dvh] rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-pop">
+      <!-- Header (Compact 1-row on mobile, Distinct Deep-Indigo Theme) -->
+      <div id="compare-modal-header" class="border-b px-3 sm:px-6 py-2 sm:py-3.5 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+          <div class="hidden sm:flex w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-300/40 text-amber-300 items-center justify-center shrink-0">
             <i data-lucide="git-compare-arrows" class="w-5 h-5"></i>
           </div>
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <h3 id="compare-modal-title" class="font-extrabold text-slate-900 text-base sm:text-lg">So sánh liên hệ</h3>
-              <span id="compare-type-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold"></span>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+              <h3 id="compare-modal-title" class="font-extrabold text-white text-[13px] sm:text-lg leading-tight truncate">So sánh liên hệ</h3>
+              <span id="compare-type-badge" class="hidden sm:inline-block px-2.5 py-0.5 rounded-full text-xs font-bold shrink-0"></span>
             </div>
-            <p id="compare-modal-note" class="text-xs sm:text-sm text-slate-500 mt-0.5 truncate"></p>
+            <p id="compare-modal-note" class="text-[11px] sm:text-sm text-indigo-100/80 mt-0.5 truncate"></p>
           </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="btn-compare-anim-toggle" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 bg-indigo-50 border-indigo-200 text-indigoJp hover:bg-indigo-100" title="Bật/tắt hiệu ứng viết nét động">
-            <i data-lucide="play-circle" class="w-4 h-4"></i>
-            <span id="compare-anim-label">Nét động: BẬT</span>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="btn-compare-expand" type="button" class="hidden sm:flex p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 transition items-center justify-center" title="Phóng to toàn màn hình" aria-label="Phóng to toàn màn hình">
+            <i data-lucide="maximize-2" class="w-4 h-4"></i>
           </button>
-          <button id="compare-close" type="button" class="p-2 rounded-xl bg-slate-100 hover:bg-red-100 hover:text-red-700 text-slate-600 transition" title="Đóng (Esc)">
-            <i data-lucide="x" class="w-5 h-5"></i>
+          <button id="compare-close" type="button" class="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-white/15 hover:bg-red-500/80 text-white border border-white/20 transition" title="Đóng (Esc)">
+            <i data-lucide="x" class="w-4 h-4 sm:w-5 sm:h-5"></i>
           </button>
         </div>
       </div>
 
       <!-- Group Tabs (shown only when Kanji belongs to multiple comparison groups) -->
-      <div id="compare-subbar" class="hidden bg-slate-50/90 border-b border-slate-200/80 px-4 sm:px-6 py-2 flex flex-wrap items-center gap-2 shrink-0">
-        <div id="compare-group-tabs" class="flex flex-wrap items-center gap-2"></div>
+      <div id="compare-subbar" class="hidden bg-slate-50/90 border-b border-slate-200/80 px-2.5 sm:px-6 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 overflow-x-auto shrink-0">
+        <div id="compare-group-tabs" class="flex items-center gap-1.5 sm:gap-2 shrink-0"></div>
       </div>
 
-      <!-- Horizontal Centered Cards Stage -->
-      <div class="flex-1 overflow-y-auto p-4 sm:p-6">
-        <div id="compare-cards-scroller" class="overflow-x-auto pb-2 select-none">
-          <div id="compare-cards-row" class="flex gap-4 sm:gap-5 mx-auto w-max"></div>
+      <!-- Horizontal Centered Cards Stage (with mobile peek & right-edge swipe arrow) -->
+      <div class="relative flex-1 min-h-0 overflow-y-auto p-2.5 sm:p-6">
+        <div id="compare-cards-scroller" class="overflow-x-auto pb-1.5 sm:pb-2 select-none snap-x snap-mandatory sm:snap-none scroll-pl-2.5">
+          <div id="compare-cards-row" class="flex gap-3 sm:gap-5 sm:mx-auto w-max pr-5 sm:pr-0"></div>
         </div>
+        <!-- Mobile floating right-edge chevron cue to invite horizontal swiping -->
+        <button id="compare-mob-next-hint" type="button" aria-label="Xem chữ liên hệ tiếp theo"
+          class="hidden sm:hidden fixed-none absolute right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-12 rounded-full bg-indigoJp/90 text-white shadow-lg border border-white/30 flex items-center justify-center transition-opacity duration-200">
+          <span class="cmp-nudge-x"><i data-lucide="chevron-right" class="w-5 h-5"></i></span>
+        </button>
+      </div>
+
+      <!-- Mobile Slim Bottom Kanji Stepper & Swipe Cue Bar -->
+      <div id="compare-mob-footer" class="hidden sm:hidden bg-white/95 border-t border-slate-200/90 px-2.5 py-1.5 shrink-0 flex items-center justify-between gap-2">
+        <div id="compare-mob-pills" class="flex items-center gap-1 overflow-x-auto min-w-0"></div>
+        <div id="compare-mob-swipe-cue" class="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-full bg-amber-50 border border-amber-200/90 text-[11px] font-bold text-amber-800 whitespace-nowrap"></div>
       </div>
     </div>
   </div>
@@ -917,6 +2291,51 @@
   </button>
 
   <div id="toast" class="hidden fixed bottom-5 right-5 z-[70] bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium animate-pop"></div>
+
+
+  <!-- ===================== VISUAL MATCHING MODE PICKER MODAL ===================== -->
+  <div id="match-mode-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-washi w-full max-w-2xl max-h-[88dvh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-pop">
+      <div class="bg-white border-b border-slate-200 px-4 sm:px-5 py-3 flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Chọn chế độ Nối cột</h3>
+          <p class="text-[11px] sm:text-xs text-slate-500">Chạm vào một kiểu bên dưới để chọn</p>
+        </div>
+        <button id="btn-close-match-modal" type="button" aria-label="Đóng"
+          class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="match-mode-grid" class="p-3 sm:p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3"></div>
+    </div>
+  </div>
+
+  <!-- ===================== FLOATING GAME FEEDBACK OVERLAYS (DIRECT BODY CHILDREN) ===================== -->
+  <div id="quiz-inline-explain" class="hidden rounded-2xl border-2 p-4 text-left space-y-3"></div>
+  <div id="game-feedback" class="hidden rounded-2xl border-2 p-5 space-y-3"></div>
+
+  <!-- ===================== SPOTLIGHT GUIDED TOUR OVERLAY ===================== -->
+  <div id="tour-overlay" class="hidden fixed inset-0 z-[70]">
+    <div id="tour-backdrop" class="fixed inset-0 z-[70] cursor-pointer"></div>
+    <div id="tour-spotlight"></div>
+    <div id="tour-card" class="bg-white rounded-2xl border border-slate-200/90 shadow-2xl p-4 space-y-3 animate-pop">
+      <div class="flex items-center justify-between gap-2">
+        <span id="tour-step-badge" class="px-2.5 py-0.5 rounded-full bg-indigoJp/10 text-indigoJp text-[11px] font-extrabold">Bước 1 / 4</span>
+        <button id="tour-close" type="button" title="Đóng hướng dẫn" aria-label="Đóng hướng dẫn"
+          class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="space-y-1">
+        <h4 id="tour-title" class="text-sm sm:text-base font-extrabold text-slate-900"></h4>
+        <p id="tour-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button id="tour-prev" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Quay lại</button>
+        <button id="tour-next" type="button" class="px-4 py-1.5 rounded-xl bg-indigoJp hover:bg-indigoSoft text-white text-xs font-bold transition shadow-xs">Tiếp theo →</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     // =================== KẾT NỐI GOOGLE SHEET (TỰ ĐỘNG CẬP NHẬT) ===================
@@ -990,13 +2409,19 @@
       return `${esc(prefix)}<ruby>${highlightTargetChar(coreW, highlightKanji)}<rt>${esc(coreR)}</rt></ruby>${esc(suffix)}`;
     }
 
-    function renderFurigana(word, reading, showReading = true, highlightKanji = null) {
+    function renderFurigana(word, reading, showReading = true, highlightKanji = null, breakSlashOnMobile = false) {
       const cls = showReading ? '' : 'rt-hidden';
-      const wParts = String(word).split('／');
-      const rParts = String(reading || '').split('／');
+      const wParts = String(word).split(/[／/]/);
+      const rParts = String(reading || '').split(/[／/]/);
       let html = '';
-      if (wParts.length === rParts.length && wParts.length > 1) {
-        html = wParts.map((wp, i) => renderSingleFurigana(wp.trim(), rParts[i].trim(), highlightKanji)).join('<span class="mx-1 text-slate-400">／</span>');
+      if (wParts.length > 1) {
+        html = wParts.map((wp, i) => {
+          const rp = (wParts.length === rParts.length) ? rParts[i].trim() : (rParts[i] ? rParts[i].trim() : '');
+          const partHtml = renderSingleFurigana(wp.trim(), rp, highlightKanji);
+          const sep = i < wParts.length - 1 ? '<span class="mx-0.5 text-slate-400">／</span>' : '';
+          const br = (breakSlashOnMobile && i < wParts.length - 1) ? '<br class="sm:hidden" />' : '';
+          return `<span class="inline-block whitespace-nowrap">${partHtml}${sep}</span>${br}`;
+        }).join('');
       } else {
         html = renderSingleFurigana(String(word).trim(), String(reading || '').trim(), highlightKanji);
       }
@@ -1005,6 +2430,7 @@
 
     let sfxCtx = null;
     function playSfx(type) {
+      if (window.appSettings && window.appSettings.sfx === false) return;
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
@@ -1047,6 +2473,7 @@
     }
 
     function fireConfetti(isBig = false) {
+      if (window.appSettings && window.appSettings.confetti === false) return;
       if (typeof confetti !== 'function') return;
       const colors = ['#C84B31', '#1B365D', '#2D7D5F', '#F59E0B', '#EC4899'];
       if (isBig) {
@@ -1163,8 +2590,8 @@
       revealHistory: [],
       revealOrder: savedOrderRaw || DEFAULT_REVEAL_ORDER.map(x => ({ ...x })),
       // Flashcard state
-      fcType: 'kanji', // 'kanji' | 'vocab'
-      fcMode: 'srs',   // 'srs' | 'view'
+      fcType: 'vocab', // 'vocab' | 'kanji'
+      fcMode: 'view',  // 'view' | 'srs'
       fcTopics: new Set(),
       fcSrsFilter: 'all',
       fcIncludeGray: false,
@@ -1278,7 +2705,7 @@
 
     // Words with multiple valid readings where TTS might guess the wrong one without phonetic guidance
     const AMBIGUOUS_TTS_WORDS = new Set([
-      '人気', '一時', '一日', '市場', '十分', '工夫', '大家', '上手', '下手', '大人',
+      'その他', '人気', '一時', '一日', '市場', '十分', '工夫', '大家', '上手', '下手', '大人',
       '生物', '日本', '本当', '何', '表', '裏', '中', '間', '前', '後', '風', '体',
       '頭', '金', '米', '角', '面', '方', '主', '生', '他', '辛', '空', '開く', '開ける',
       '行う', '通う', '通る', '止める', '止まる', '下げる', '下がる', '上げる', '上がる'
@@ -1420,7 +2847,8 @@
       }
     }
 
-    function speakJapanese(word, reading, btnEl = null) {
+    function speakJapanese(word, reading, btnEl = null, isAuto = false) {
+      if (isAuto && window.appSettings && window.appSettings.audio === false) return;
       const { naturalText, kanaText } = typeof word === 'string' && reading === undefined
         ? { naturalText: word, kanaText: word }
         : getSpokenJapanese(word, reading);
@@ -1446,6 +2874,8 @@
 
     function switchTab(tab) {
       stopJapaneseSpeech();
+      const _fbSw = document.getElementById('game-feedback'); if (_fbSw) _fbSw.classList.add('hidden');
+      const _qieSw = document.getElementById('quiz-inline-explain'); if (_qieSw) _qieSw.classList.add('hidden');
       clearAutoSkipTimer();
       if (tab !== 'flashcard' && state.fcFocus) setFlashcardFocus(false);
       state.activeTab = tab;
@@ -1475,6 +2905,7 @@
       if (tab === 'flashcard') {
         buildFlashcardDeck(false);
       }
+      if (typeof syncMobileViewportLock === "function") syncMobileViewportLock();
       syncUrlFromState();
       if (typeof updateScrollTopBtn === "function") updateScrollTopBtn();
       lucide.createIcons();
@@ -2105,14 +3536,14 @@
 
       const hlFlags = data.paths.map((_, i) => isStrokeHighlighted(kanjiChar, data.elements && data.elements[i], hlChar));
       const guides = data.paths.map((d, i) => {
-        const col = hlFlags[i] ? 'rgba(217, 70, 47, 0.22)' : 'rgba(27, 54, 93, 0.14)';
-        return `<path d="${d}" fill="none" stroke="${col}" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />`;
+        const cls = hlFlags[i] ? 'cmp-kvg-guide-hl' : 'cmp-kvg-guide';
+        return `<path d="${d}" class="${cls}" fill="none" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />`;
       }).join('');
 
       const uid = `cmp_${kanjiChar.codePointAt(0)}_${Math.random().toString(36).slice(2, 7)}`;
       const strokes = data.paths.map((d, i) => {
-        const col = hlFlags[i] ? '#D9462F' : '#1B365D';
-        return `<path id="${uid}_s_${i}" d="${d}" fill="none" stroke="${col}" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />`;
+        const cls = hlFlags[i] ? 'cmp-kvg-stroke-hl' : 'cmp-kvg-stroke';
+        return `<path id="${uid}_s_${i}" d="${d}" class="${cls}" fill="none" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />`;
       }).join('');
 
       boxEl.innerHTML = `
@@ -2288,6 +3719,12 @@
       };
     }
 
+    function syncModalScrollLock() {
+      const locked = Boolean(state.modalOpen || state.compareOpen);
+      document.documentElement.classList.toggle('modal-scroll-lock', locked);
+      document.body.classList.toggle('modal-scroll-lock', locked);
+    }
+
     function openCompareModal(kanjiChar, groupIdx = 0) {
       const groups = getCompareGroupsForKanji(kanjiChar);
       if (!groups.length) return;
@@ -2295,6 +3732,7 @@
       state.compareKanji = kanjiChar;
       state.compareGroupIdx = Math.max(0, Math.min(groupIdx, groups.length - 1));
       document.getElementById('compare-modal').classList.remove('hidden');
+      syncModalScrollLock();
       renderCompareModal();
     }
 
@@ -2302,6 +3740,7 @@
       clearCompareTimers();
       state.compareOpen = false;
       document.getElementById('compare-modal').classList.add('hidden');
+      syncModalScrollLock();
     }
 
     function renderCompareModal() {
@@ -2313,29 +3752,23 @@
       const cleanHl = (grp.hl || '').trim();
       const hasHl = Boolean(cleanHl && !cleanHl.includes('/'));
 
-      // Simple Heading
+      // Simple Heading (high-contrast on deep-indigo header)
       const titleEl = document.getElementById('compare-modal-title');
       if (hasHl) {
-        titleEl.innerHTML = `So sánh các chữ cùng có <span class="font-jp text-vermilion text-lg sm:text-xl font-black">${esc(cleanHl)}</span>`;
+        titleEl.innerHTML = `<span class="hidden sm:inline">So sánh các chữ cùng có </span><span class="sm:hidden">Cùng bộ </span><span class="font-jp text-amber-300 text-base sm:text-xl font-black">${esc(cleanHl)}</span>`;
       } else {
         const pairStr = (grp.items || []).map(x => x.k).join(' · ');
-        titleEl.innerHTML = `So sánh các chữ dễ nhầm <span class="font-jp text-indigoJp font-black">${esc(pairStr)}</span>`;
+        titleEl.innerHTML = `<span class="hidden sm:inline">So sánh các chữ dễ nhầm </span><span class="sm:hidden">Dễ nhầm: </span><span class="font-jp text-amber-300 font-black">${esc(pairStr)}</span>`;
       }
 
       const typeBadge = document.getElementById('compare-type-badge');
       typeBadge.textContent = isTB ? 'Cùng thanh bàng' : 'Dễ nhầm / Giống hình';
       typeBadge.className = isTB
-        ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigoJp border border-indigo-200'
-        : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300';
-      document.getElementById('compare-modal-note').textContent = grp.note || '';
-
-      // Animation toggle button state
-      const animBtn = document.getElementById('btn-compare-anim-toggle');
-      const animLabel = document.getElementById('compare-anim-label');
-      animLabel.textContent = state.compareAnimate ? 'Nét động: BẬT' : 'Nét động: TẮT';
-      animBtn.className = state.compareAnimate
-        ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 bg-indigo-50 border-indigo-200 text-indigoJp hover:bg-indigo-100'
-        : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 bg-slate-100 border-slate-200 text-slate-600 hover:bg-slate-200';
+        ? 'hidden sm:inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigoJp border border-indigo-200 shrink-0'
+        : 'hidden sm:inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 shrink-0';
+      const noteEl = document.getElementById('compare-modal-note');
+      noteEl.textContent = grp.note || '';
+      noteEl.classList.toggle('hidden', !(grp.note || '').trim());
 
       // Group tabs (only show subbar when Kanji belongs to 2+ groups)
       const subbarEl = document.getElementById('compare-subbar');
@@ -2346,7 +3779,7 @@
           const active = idx === state.compareGroupIdx;
           const tb = (g.type || '').toLowerCase().includes('thanh');
           return `
-            <button type="button" data-cmp-tab="${idx}" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 ${
+            <button type="button" data-cmp-tab="${idx}" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-bold border transition flex items-center gap-1 sm:gap-1.5 whitespace-nowrap ${
               active
                 ? (tb ? 'bg-indigoJp text-white border-indigoJp shadow-xs' : 'bg-amber-600 text-white border-amber-600 shadow-xs')
                 : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
@@ -2376,7 +3809,7 @@
       });
 
       const rowEl = document.getElementById('compare-cards-row');
-      const cardWidthCls = 'w-[310px] sm:w-[345px] shrink-0';
+      const cardWidthCls = 'w-[78vw] max-w-[292px] sm:w-[345px] sm:max-w-none shrink-0';
 
       rowEl.innerHTML = ordered.map((raw, idx) => {
         const d = resolveCompareItemData(raw);
@@ -2458,14 +3891,108 @@
 
       lucide.createIcons();
 
-      // Reset scroll position & show grab cursor when cards overflow horizontally
+      // Reset scroll position, grab cursor, and Mobile Swipe Indicator / Kanji Stepper
       const cmpScroller = document.getElementById('compare-cards-scroller');
+      const mobFooter = document.getElementById('compare-mob-footer');
+      const mobPills = document.getElementById('compare-mob-pills');
+      const mobCue = document.getElementById('compare-mob-swipe-cue');
+      const mobNextHint = document.getElementById('compare-mob-next-hint');
+
+      if (mobFooter && mobPills && mobCue) {
+        if (ordered.length > 1) {
+          mobFooter.classList.remove('hidden');
+          mobPills.innerHTML = ordered.map((raw, i) => `
+            <button type="button" data-cmp-mob-idx="${i}" class="cmp-mob-pill w-8 h-7 rounded-lg font-jp text-sm font-black border transition shrink-0 flex items-center justify-center ${
+              i === 0
+                ? 'bg-indigoJp text-white border-indigoJp shadow-2xs'
+                : 'bg-slate-50 text-slate-600 border-slate-200'
+            }">${esc(raw.k)}</button>
+          `).join('');
+          mobPills.querySelectorAll('.cmp-mob-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const targetIdx = Number(btn.dataset.cmpMobIdx);
+              const cards = rowEl.children;
+              if (cmpScroller && cards[targetIdx]) {
+                cmpScroller.scrollTo({ left: cards[targetIdx].offsetLeft - 4, behavior: 'smooth' });
+              }
+            });
+          });
+        } else {
+          mobFooter.classList.add('hidden');
+          mobPills.innerHTML = '';
+        }
+      }
+
+      const updateCompareMobCue = () => {
+        if (!cmpScroller || ordered.length <= 1) {
+          if (mobNextHint) mobNextHint.classList.add('hidden');
+          return;
+        }
+        const cards = [...rowEl.children];
+        let activeIdx = 0;
+        let bestDist = Infinity;
+        const curLeft = cmpScroller.scrollLeft;
+        cards.forEach((el, i) => {
+          const dist = Math.abs(el.offsetLeft - curLeft);
+          if (dist < bestDist) { bestDist = dist; activeIdx = i; }
+        });
+        const atEnd = curLeft + cmpScroller.clientWidth >= cmpScroller.scrollWidth - 16;
+        if (atEnd) activeIdx = ordered.length - 1;
+
+        if (mobPills) {
+          mobPills.querySelectorAll('.cmp-mob-pill').forEach((btn, i) => {
+            const on = i === activeIdx;
+            btn.classList.toggle('bg-indigoJp', on);
+            btn.classList.toggle('text-white', on);
+            btn.classList.toggle('border-indigoJp', on);
+            btn.classList.toggle('shadow-2xs', on);
+            btn.classList.toggle('bg-slate-50', !on);
+            btn.classList.toggle('text-slate-600', !on);
+            btn.classList.toggle('border-slate-200', !on);
+          });
+        }
+        if (mobCue) {
+          mobCue.innerHTML = atEnd
+            ? `<span>${activeIdx + 1}/${ordered.length}</span><span class="text-amber-600">· ← Vuốt lại</span>`
+            : `<span>${activeIdx + 1}/${ordered.length}</span><span class="cmp-nudge-x text-vermilion">Vuốt →</span>`;
+        }
+        if (mobNextHint) {
+          const showArrow = window.innerWidth < 640 && !atEnd && (cmpScroller.scrollWidth > cmpScroller.clientWidth + 12);
+          mobNextHint.classList.toggle('hidden', !showArrow);
+        }
+      };
+
       if (cmpScroller) {
         cmpScroller.scrollLeft = 0;
+        cmpScroller._updateMobCue = updateCompareMobCue;
+        if (!cmpScroller._mobScrollBound) {
+          cmpScroller._mobScrollBound = true;
+          let cmpScrollRaf = false;
+          cmpScroller.addEventListener('scroll', () => {
+            if (cmpScrollRaf) return;
+            cmpScrollRaf = true;
+            requestAnimationFrame(() => {
+              cmpScrollRaf = false;
+              if (typeof cmpScroller._updateMobCue === 'function') cmpScroller._updateMobCue();
+            });
+          }, { passive: true });
+        }
+        if (mobNextHint && !mobNextHint._bound) {
+          mobNextHint._bound = true;
+          mobNextHint.addEventListener('click', () => {
+            const cards = [...document.getElementById('compare-cards-row').children];
+            const curLeft = cmpScroller.scrollLeft;
+            const nextCard = cards.find(el => el.offsetLeft > curLeft + 24);
+            if (nextCard) {
+              cmpScroller.scrollTo({ left: nextCard.offsetLeft - 4, behavior: 'smooth' });
+            }
+          });
+        }
         requestAnimationFrame(() => {
           const overflows = cmpScroller.scrollWidth > cmpScroller.clientWidth + 2;
           cmpScroller.classList.toggle('cursor-grab', overflows);
           cmpScroller.classList.remove('cursor-grabbing');
+          updateCompareMobCue();
         });
       }
 
@@ -2617,6 +4144,7 @@
       state.modalClosing = false;
       state.modalIndex = Math.max(0, Math.min(idx, state.filteredKanji.length - 1));
       state.modalOpen = true;
+      syncModalScrollLock();
       if (forcePresentMode !== null) {
         state.presentMode = forcePresentMode;
         saveLS('kanji_n3_present_mode', state.presentMode);
@@ -2680,6 +4208,7 @@
         state.modalOpen = false;
         state.modalClosing = false;
         modalEl.classList.add('hidden');
+        syncModalScrollLock();
         modalEl.style.transition = '';
         modalEl.style.opacity = '';
         panelEl.style.transition = '';
@@ -2749,15 +4278,19 @@
       document.getElementById('modal-topic-badge').textContent = TOPIC_MAP[item.t];
       updateModalCompareControls(item);
 
-      // Update Presentation Mode UI
+      // Update Presentation Mode Icon-Only UI
       const pmBtn = document.getElementById('btn-toggle-present-mode');
-      document.getElementById('present-mode-label').textContent = state.presentMode ? 'Trình chiếu: BẬT' : 'Trình chiếu: TẮT';
-      if (state.presentMode) {
-        pmBtn.classList.add('bg-indigoJp', 'text-white', 'border-indigoJp');
-        pmBtn.classList.remove('bg-slate-50', 'text-slate-700', 'border-slate-200');
-      } else {
-        pmBtn.classList.remove('bg-indigoJp', 'text-white', 'border-indigoJp');
-        pmBtn.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-200');
+      if (pmBtn) {
+        const pmTitle = state.presentMode ? 'Chế độ trình chiếu: Đang BẬT (bấm để tắt)' : 'Chế độ trình chiếu: Đang TẮT (bấm để bật)';
+        pmBtn.title = pmTitle;
+        pmBtn.setAttribute('aria-label', pmTitle);
+        if (state.presentMode) {
+          pmBtn.classList.add('bg-indigoJp', 'text-white', 'border-indigoJp');
+          pmBtn.classList.remove('bg-slate-100', 'text-slate-600', 'border-slate-200');
+        } else {
+          pmBtn.classList.remove('bg-indigoJp', 'text-white', 'border-indigoJp');
+          pmBtn.classList.add('bg-slate-100', 'text-slate-600', 'border-slate-200');
+        }
       }
 
       // LEFT COLUMN: Clean, distraction-free Kanji presentation
@@ -2778,8 +4311,8 @@
 
       const existingHeroSvg = (!shouldAnimateHero) ? document.querySelector('#kanji-hero-box svg.kanji-stroke-svg') : null;
       document.getElementById('modal-left').innerHTML = `
-        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col items-center text-center">
-          <div class="w-full flex items-center justify-between text-xs text-slate-400 mb-2">
+        <div class="modal-hero-card bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col items-center text-center">
+          <div class="modal-hero-meta w-full flex items-center justify-between text-xs text-slate-400 mb-2">
             <span class="font-bold">#${item.id}</span>
             <div class="flex items-center gap-1.5">
               <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-semibold">${item.st} nét</span>
@@ -2792,26 +4325,26 @@
           </div>
 
           <!-- Han-Viet -->
-          <div class="w-full mt-4 min-h-[52px] flex items-center justify-center">
+          <div class="modal-hv-wrap w-full mt-4 min-h-[52px] flex items-center justify-center">
             ${wrapReveal('hv', timeline, `
-              <div class="py-2 px-6 rounded-xl bg-red-50/90 border border-red-200/70">
-                <div class="text-2xl sm:text-3xl font-black text-vermilion tracking-wider">${esc(item.hv)}</div>
+              <div class="modal-hv-pill py-2 px-6 rounded-xl bg-red-50/90 border border-red-200/70">
+                <div class="modal-hv-text text-2xl sm:text-3xl font-black text-vermilion tracking-wider">${esc(item.hv)}</div>
               </div>
             `, 'w-full flex justify-center')}
           </div>
         </div>
 
         <!-- Meaning -->
-        ${wrapReveal('meaning', timeline, `
-          <div class="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-sm">
-            <div class="text-base sm:text-lg font-semibold text-slate-800 space-y-1 ${isMultiMeaning ? 'text-left' : 'text-center'}">${meaningLines}</div>
+        <div class="modal-meaning-block">${wrapReveal('meaning', timeline, `
+          <div class="modal-meaning-card bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-sm">
+            <div class="modal-meaning-text text-base sm:text-lg font-semibold text-slate-800 space-y-1 ${isMultiMeaning ? 'text-left' : 'text-center'}">${meaningLines}</div>
           </div>
-        `)}
+        `)}</div>
 
         <!-- Radical & Composition -->
-        ${wrapReveal('structure', timeline, `
+        <div class="modal-struct-block">${wrapReveal('structure', timeline, `
           <div class="grid grid-cols-2 gap-2.5">
-            <div class="bg-white rounded-2xl px-4 py-3 border border-slate-200/90 shadow-xs flex items-center justify-between gap-2">
+            <div class="modal-struct-card bg-white rounded-2xl px-4 py-3 border border-slate-200/90 shadow-xs flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Bộ</span>
               <div class="flex items-center gap-1.5 min-w-0 justify-end">
                 <span class="text-sm sm:text-base font-bold text-indigoJp text-right">${formatMixedJp(item.rad)}</span>
@@ -2823,34 +4356,35 @@
                 })()}
               </div>
             </div>
-            <div class="bg-white rounded-2xl px-4 py-3 border border-slate-200/90 shadow-xs flex items-center justify-between gap-2">
+            <div class="modal-struct-card bg-white rounded-2xl px-4 py-3 border border-slate-200/90 shadow-xs flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0">Cấu tạo</span>
               <span class="text-sm sm:text-base font-bold text-slate-800 text-right">${formatMixedJp(item.comp)}</span>
             </div>
           </div>
-        `)}
+        `)}</div>
 
         <!-- Distinct Colored ON & KUN Boxes -->
-        ${wrapReveal('readings', timeline, `
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="rounded-2xl bg-indigo-50/95 border-2 border-indigo-200/90 p-3.5 shadow-xs space-y-2.5">
+        <div class="modal-readings-block">${wrapReveal('readings', timeline, `
+          <div class="modal-readings-grid grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="modal-reading-box rounded-2xl bg-indigo-50/95 border-2 border-indigo-200/90 p-3.5 shadow-xs space-y-2.5">
               <div class="flex items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded-lg bg-indigoJp text-white text-xs font-extrabold tracking-wider">ON</span>
               </div>
               <div class="flex flex-wrap gap-1.5">${onPills}</div>
             </div>
 
-            <div class="rounded-2xl bg-rose-50/95 border-2 border-rose-200/90 p-3.5 shadow-xs space-y-2.5">
+            <div class="modal-reading-box rounded-2xl bg-rose-50/95 border-2 border-rose-200/90 p-3.5 shadow-xs space-y-2.5">
               <div class="flex items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded-lg bg-vermilion text-white text-xs font-extrabold tracking-wider">KUN</span>
               </div>
               <div class="flex flex-wrap gap-1.5">${kunPills}</div>
             </div>
           </div>
-        `)}
+        `)}</div>
       `;
 
       hideRadicalTooltip();
+      if (typeof updateModalMobileSticky === 'function') updateModalMobileSticky(item, shouldAnimateHero);
       const radBtn = document.getElementById('btn-rad-info');
       if (radBtn) {
         const sym = radBtn.dataset.radSym;
@@ -2969,8 +4503,19 @@
             const eIdx = Number(nextKey.split(':')[1]);
             const ex = getVisibleExamples(item)[eIdx];
             const btn = document.querySelector(`.btn-ex-speak[data-speak-ex="${eIdx}"]`);
-            if (ex) speakJapanese(ex.w, ex.r, btn);
+            if (ex) speakJapanese(ex.w, ex.r, btn, true);
           }
+          // Keep newly revealed element smoothly visible inside the stage
+          requestAnimationFrame(() => {
+            let targetEl = document.querySelector(`#modal-stage [data-click-key="${nextKey}"]`);
+            if (!targetEl && nextKey.startsWith('ex_')) {
+              const eIdx = nextKey.split(':')[1];
+              targetEl = document.querySelector(`#modal-stage [data-ex-idx="${eIdx}"]`);
+            }
+            if (targetEl && typeof targetEl.scrollIntoView === 'function') {
+              targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          });
         }
       } else if (delta < 0) {
         if (state.revealHistory.length > 0) {
@@ -3067,9 +4612,6 @@
       document.getElementById('global-gray-toggle').checked = state.showGray;
       renderModal();
     });
-    document.getElementById('btn-start-slideshow').addEventListener('click', () => {
-      openKanjiModal(0, true);
-    });
     document.getElementById('modal-close').addEventListener('click', closeKanjiModal);
     document.getElementById('btn-open-compare').addEventListener('click', () => {
       const cur = state.filteredKanji[state.modalIndex];
@@ -3080,12 +4622,8 @@
     document.getElementById('compare-modal').addEventListener('click', (e) => {
       if (e.target.id === 'compare-modal') closeCompareModal();
     });
-    document.getElementById('btn-compare-anim-toggle').addEventListener('click', () => {
-      state.compareAnimate = !state.compareAnimate;
-      renderCompareModal();
-    });
 
-    // Drag-to-scroll horizontally on the comparison cards viewport
+    // Smooth 1:1 drag-to-scroll + momentum glide on the comparison cards viewport (desktop)
     (function enableCompareDragScroll() {
       const scroller = document.getElementById('compare-cards-scroller');
       if (!scroller) return;
@@ -3093,26 +4631,49 @@
       let startX = 0;
       let startScrollLeft = 0;
       let hasDragged = false;
+      let lastX = 0;
+      let lastT = 0;
+      let velocity = 0;
+      let momentumRaf = null;
+
+      const stopMomentum = () => {
+        if (momentumRaf) {
+          cancelAnimationFrame(momentumRaf);
+          momentumRaf = null;
+        }
+      };
 
       scroller.addEventListener('mousedown', (e) => {
         if (e.button !== 0) return;
         if (e.target.closest('button, a, input, select')) return;
         if (scroller.scrollWidth <= scroller.clientWidth + 2) return;
+        stopMomentum();
         isDown = true;
         hasDragged = false;
-        startX = e.pageX;
+        startX = e.clientX;
+        lastX = e.clientX;
+        lastT = performance.now();
+        velocity = 0;
         startScrollLeft = scroller.scrollLeft;
+        scroller.style.scrollBehavior = 'auto';
+        scroller.style.scrollSnapType = 'none';
         scroller.classList.add('cursor-grabbing');
         scroller.classList.remove('cursor-grab');
       });
 
       window.addEventListener('mousemove', (e) => {
         if (!isDown) return;
-        const dx = e.pageX - startX;
-        if (Math.abs(dx) > 5) hasDragged = true;
+        const now = performance.now();
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 4) hasDragged = true;
         if (hasDragged) {
           e.preventDefault();
-          scroller.scrollLeft = startScrollLeft - dx * 1.15;
+          const dt = Math.max(8, now - lastT);
+          const stepDx = e.clientX - lastX;
+          velocity = velocity * 0.4 + (-stepDx / dt) * 16 * 0.6;
+          lastX = e.clientX;
+          lastT = now;
+          scroller.scrollLeft = startScrollLeft - dx;
         }
       });
 
@@ -3123,9 +4684,27 @@
         if (scroller.scrollWidth > scroller.clientWidth + 2) {
           scroller.classList.add('cursor-grab');
         }
+        // Smooth momentum glide on release
+        if (hasDragged && Math.abs(velocity) > 0.6) {
+          let v = Math.max(-42, Math.min(42, velocity));
+          const glide = () => {
+            scroller.scrollLeft += v;
+            v *= 0.92;
+            if (Math.abs(v) > 0.35) {
+              momentumRaf = requestAnimationFrame(glide);
+            } else {
+              momentumRaf = null;
+              scroller.style.scrollSnapType = '';
+            }
+          };
+          momentumRaf = requestAnimationFrame(glide);
+        } else {
+          scroller.style.scrollSnapType = '';
+        }
       };
       window.addEventListener('mouseup', endDrag);
       window.addEventListener('mouseleave', endDrag);
+      scroller.addEventListener('wheel', stopMomentum, { passive: true });
 
       scroller.addEventListener('click', (e) => {
         if (hasDragged) {
@@ -3169,6 +4748,7 @@
     // - Click a specific example card => reveal THAT example's Furigana -> Meaning
     // - Click empty outside space => reveal next item in top-to-bottom sequence!
     document.getElementById('modal-stage').addEventListener('click', (e) => {
+      if (window._suppressModalStageClick) { window._suppressModalStageClick = false; return; }
       if (!state.presentMode) return;
       if (e.target.closest('button, input, label, select')) return;
       const item = state.filteredKanji[state.modalIndex];
@@ -3187,7 +4767,7 @@
           if (nextForThisEx.startsWith('ex_furi:')) {
             const ex = getVisibleExamples(item)[Number(eIdx)];
             const btn = document.querySelector(`.btn-ex-speak[data-speak-ex="${eIdx}"]`);
-            if (ex) speakJapanese(ex.w, ex.r, btn);
+            if (ex) speakJapanese(ex.w, ex.r, btn, true);
           }
           return;
         }
@@ -3267,6 +4847,7 @@
     }
 
     function renderFlashcard() {
+      if (typeof updateFlashcardMobileSummary === "function") updateFlashcardMobileSummary();
       const isView = state.fcMode === 'view';
       document.getElementById('fc-stats-bar').classList.toggle('hidden', isView);
       document.getElementById('fc-srs-actions').classList.toggle('hidden', isView);
@@ -3293,7 +4874,7 @@
 
       const status = state.srsMap[card.uid];
       const statusBadge = isView
-        ? `<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 font-semibold">Chế độ View</span>`
+        ? `<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 font-semibold">Chế độ lướt xem</span>`
         : status === 'known'
           ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">Đã nhớ</span>`
           : status === 'unsure'
@@ -3320,7 +4901,7 @@
           <div class="min-h-[44px] flex items-center justify-center">
             ${state.fcStep >= 1
               ? `<div class="fc-hv-hero text-2xl sm:text-3xl font-black text-vermilion tracking-wider animate-pop">${esc(k.hv)}</div>`
-              : `<div class="text-xs text-slate-400 italic">Space lần 1 → Hiện Âm Hán Việt</div>`}
+              : ``}
           </div>
           <div class="fc-meaning-box min-h-[68px] w-full max-w-lg">
             ${state.fcStep >= 2
@@ -3333,7 +4914,7 @@
                    </div>
                  </div>`
               : state.fcStep === 1
-                ? `<div class="text-xs text-slate-400 italic pt-2">Space lần 2 → Hiện Nghĩa & Chi tiết</div>`
+                ? ``
                 : ''}
           </div>
         `;
@@ -3342,7 +4923,7 @@
         bodyEl.innerHTML = `
           ${v.g ? `<span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600 text-xs font-semibold">Từ nâng cao</span>` : ''}
           <div class="fc-vocab-hero text-4xl sm:text-6xl font-bold leading-relaxed pt-3 ${v.g ? 'text-slate-500 gray-word' : 'text-indigoJp'}">
-            ${renderFurigana(v.w, v.r, state.fcStep >= 1)}
+            ${renderFurigana(v.w, v.r, state.fcStep >= 1, null, true)}
           </div>
           ${state.fcStep >= 1
             ? `<button id="btn-fc-speak" type="button" title="Nghe lại phát âm tiếng Nhật" aria-label="Nghe lại phát âm tiếng Nhật" class="absolute bottom-5 right-5 sm:bottom-6 sm:right-6 z-10 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-slate-50 text-indigoJp border border-slate-200 hover:bg-indigoJp hover:text-white hover:border-indigoJp active:scale-95 transition flex items-center justify-center shadow-sm animate-pop">
@@ -3355,13 +4936,13 @@
             : ''}
           <div class="min-h-[76px] w-full max-w-lg flex items-center justify-center">
             ${state.fcStep >= 2
-              ? `<div class="w-full bg-washi rounded-2xl border border-slate-200/80 p-4 space-y-1 animate-pop">
-                   ${v.hv ? `<div class="text-xs sm:text-sm font-extrabold text-vermilion uppercase tracking-wide">[${esc(v.hv)}]</div>` : ''}
-                   <div class="text-lg sm:text-xl font-bold text-slate-800">${esc(v.m)}</div>
+              ? `<div class="w-full bg-washi rounded-2xl border border-slate-200/80 p-4 space-y-1.5 animate-pop">
+                   ${v.hv ? `<div class="fc-vocab-hv text-sm sm:text-base font-extrabold text-vermilion uppercase tracking-wide">[${esc(v.hv)}]</div>` : ''}
+                   <div class="fc-vocab-mean text-xl sm:text-2xl font-bold text-slate-800">${esc(v.m)}</div>
                  </div>`
               : state.fcStep === 1
-                ? `<div class="text-xs text-slate-400 italic">Space lần 2 → Hiện Âm Hán Việt & Nghĩa</div>`
-                : `<div class="text-xs text-slate-400 italic">Space lần 1 → Hiện Furigana</div>`}
+                ? ``
+                : ``}
           </div>
         `;
         const speakBtn = document.getElementById('btn-fc-speak');
@@ -3374,9 +4955,9 @@
       }
 
       const revBtn = document.getElementById('btn-fc-reveal');
-      if (state.fcStep === 0) revBtn.textContent = state.fcType === 'kanji' ? 'Hiện Âm Hán Việt (Space)' : 'Hiện Cách đọc (Space)';
-      else if (state.fcStep === 1) revBtn.textContent = state.fcType === 'kanji' ? 'Hiện Nghĩa (Space)' : 'Hiện Hán Việt & Nghĩa (Space)';
-      else revBtn.textContent = 'Thẻ tiếp theo (Space)';
+      if (state.fcStep === 0) revBtn.textContent = state.fcType === 'kanji' ? 'Hiện Âm Hán Việt' : 'Hiện Cách đọc';
+      else if (state.fcStep === 1) revBtn.textContent = state.fcType === 'kanji' ? 'Hiện Nghĩa' : 'Hiện Hán Việt & Nghĩa';
+      else revBtn.textContent = 'Thẻ tiếp theo';
     }
 
     function advanceFlashcardStep() {
@@ -3386,7 +4967,7 @@
         renderFlashcard();
         const card = state.fcDeck[state.fcIdx];
         if (state.fcStep === 1 && card && card.kind !== 'kanji') {
-          speakJapanese(card.data.w, card.data.r);
+          speakJapanese(card.data.w, card.data.r, null, true);
         }
       } else {
         moveFlashcard(1);
@@ -3588,9 +5169,10 @@
       document.getElementById('practice-lobby').classList.add('hidden');
       document.getElementById('practice-summary').classList.add('hidden');
       document.getElementById('practice-stage').classList.remove('hidden');
-      document.getElementById('game-feedback').classList.add('hidden');
+      document.getElementById('game-feedback').classList.add('hidden'); const _qie = document.getElementById('quiz-inline-explain'); if (_qie) _qie.classList.add('hidden');
       document.getElementById('game-title').textContent = title;
       updateScoreBar();
+      if (typeof syncMobileViewportLock === "function") syncMobileViewportLock();
     }
 
     function exitPracticeStage() {
@@ -3599,13 +5181,54 @@
       state.pracActive = false;
       document.getElementById('practice-stage').classList.add('hidden');
       document.getElementById('practice-summary').classList.add('hidden');
+      document.getElementById('game-feedback').classList.add('hidden');
+      const _qieEx = document.getElementById('quiz-inline-explain'); if (_qieEx) _qieEx.classList.add('hidden');
       document.getElementById('practice-lobby').classList.remove('hidden');
+      if (typeof syncMobileViewportLock === "function") syncMobileViewportLock();
       lucide.createIcons();
+    }
+
+    function updateGameProgressBar() {
+      const fill = document.getElementById('game-progress-fill');
+      if (!fill) return;
+      let pct = 0;
+      if (state.pracKind === 'match') {
+        const boards = state.matchBoards || [];
+        const totalPairs = boards.reduce((sum, b) => sum + (b ? b.length : 0), 0);
+        let donePairs = 0;
+        for (let i = 0; i < (state.matchBoardIdx || 0); i++) {
+          donePairs += (boards[i] ? boards[i].length : 0);
+        }
+        donePairs += state.matchSolved ? state.matchSolved.size : 0;
+        pct = totalPairs > 0 ? Math.min(100, (donePairs / totalPairs) * 100) : 0;
+      } else if (state.pracKind === 'flip') {
+        const boards = state.flipBoards || [];
+        const totalPairs = boards.reduce((sum, b) => sum + (b ? b.length : 0), 0);
+        let donePairs = 0;
+        for (let i = 0; i < (state.flipBoardIdx || 0); i++) {
+          donePairs += (boards[i] ? boards[i].length : 0);
+        }
+        donePairs += state.flipMatched ? state.flipMatched.size : 0;
+        pct = totalPairs > 0 ? Math.min(100, (donePairs / totalPairs) * 100) : 0;
+      } else {
+        const totalQ = (state.qQueue || []).length;
+        const doneQ = Math.min(totalQ, (state.qIdx || 0) + (state.qAnswered ? 1 : 0));
+        pct = totalQ > 0 ? Math.min(100, (doneQ / totalQ) * 100) : 0;
+      }
+      fill.style.width = `${Math.max(pct, pct > 0 ? 4 : 0)}%`;
+
+      // Streak color & fire evolution (extinguishes immediately when streak resets to 0)
+      fill.classList.remove('streak-warm', 'streak-fire', 'streak-blaze');
+      const s = state.pracStreak || 0;
+      if (s >= 5) fill.classList.add('streak-blaze');
+      else if (s >= 3) fill.classList.add('streak-fire');
+      else if (s >= 2) fill.classList.add('streak-warm');
     }
 
     function updateScoreBar() {
       document.getElementById('game-score').textContent = state.pracScore;
       document.getElementById('game-streak').textContent = state.pracStreak;
+      updateGameProgressBar();
     }
 
     // ---- GAME 1: MATCHING (2 & 3 COLUMNS) ----
@@ -3664,7 +5287,7 @@
       const board = state.matchBoards[state.matchBoardIdx];
       state.matchSolved = new Set();
       state.matchSel = { c0: null, c1: null, c2: null };
-      document.getElementById('game-feedback').classList.add('hidden');
+      document.getElementById('game-feedback').classList.add('hidden'); const _qie = document.getElementById('quiz-inline-explain'); if (_qie) _qie.classList.add('hidden');
       document.getElementById('game-progress').textContent = `Bảng ${state.matchBoardIdx + 1} / ${state.matchBoards.length} · Ghép đúng ${board.length} bộ`;
 
       const isTriple = state.matchMode === 'triple';
@@ -3700,6 +5323,7 @@
 
       state._matchCols = isTriple ? [c0, c1, c2] : [c0, c1];
       renderMatchBoard();
+      updateGameProgressBar();
     }
 
     function renderMatchBoard() {
@@ -3714,35 +5338,38 @@
         : state.matchMode === 'vocab-mean' ? ['Từ ví dụ', 'Nghĩa']
         : ['Từ ví dụ', 'Cách đọc & Nghĩa'];
 
+      const rowCount = state._matchCols[0] ? state._matchCols[0].length : 0;
+      const gridColsCls = isTriple ? 'grid-cols-3' : 'grid-cols-2';
       const body = document.getElementById('game-body');
       body.innerHTML = `
-        <div class="grid ${isTriple ? 'grid-cols-1 md:grid-cols-3' : 'grid-cols-2'} gap-3 sm:gap-4">
-          ${state._matchCols.map((colItems, cIdx) => `
-            <div class="space-y-2">
-              <div class="text-xs font-bold uppercase tracking-wider text-slate-400 text-center pb-1">${headers[cIdx]}</div>
-              ${colItems.map((cell, rIdx) => {
+        <div class="space-y-1.5 sm:space-y-2">
+          <div class="grid ${gridColsCls} gap-1.5 sm:gap-4">
+            ${headers.map(h => `<div class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400 text-center pb-0.5 sm:pb-1 truncate">${h}</div>`).join('')}
+          </div>
+          ${Array.from({ length: rowCount }, (_, rIdx) => `
+            <div class="grid ${gridColsCls} gap-1.5 sm:gap-4 items-stretch">
+              ${state._matchCols.map((colItems, cIdx) => {
+                const cell = colItems[rIdx];
                 const solved = state.matchSolved.has(cell.id);
                 const selected = state.matchSel[`c${cIdx}`] === cell.id;
                 const cls = solved
-                  ? (cell.showFuriOnSolved
-                      ? 'bg-emerald-50 border-emerald-300 text-emerald-800 opacity-95 cursor-default'
-                      : 'bg-emerald-50 border-emerald-300 text-emerald-700 opacity-60 cursor-default')
+                  ? 'match-cell-solved'
                   : selected
                     ? 'bg-indigoJp text-white border-indigoJp shadow-md scale-[1.01]'
                     : 'bg-washi hover:bg-blue-50/60 border-slate-200 text-slate-800 hover:border-indigoJp/40';
                 let innerContent = '';
                 if (cell.isAudio) {
                   innerContent = solved
-                    ? `<span class="inline-flex items-center gap-2">${SPEAKER_ICON_SVG}<span>${esc(cell.item.r)}</span></span>`
+                    ? `<span class="inline-flex items-center gap-1.5">${SPEAKER_ICON_SVG}<span class="truncate">${esc(cell.item.r)}</span></span>`
                     : `<span class="inline-flex items-center justify-center scale-110">${SPEAKER_ICON_SVG}</span>`;
                 } else if (cell.showFuriOnSolved) {
                   innerContent = `<span class="leading-tight pt-1">${renderFurigana(cell.item.w, cell.item.r, solved)}</span>`;
                 } else {
-                  innerContent = esc(cell.text);
+                  innerContent = `<span class="line-clamp-2 break-words">${esc(cell.text)}</span>`;
                 }
                 return `
                   <button data-col="${cIdx}" data-id="${cell.id}" ${solved ? 'disabled' : ''}
-                    class="match-cell w-full ${isAudioVocab ? 'h-[78px] sm:h-[84px]' : 'min-h-[56px]'} px-3 py-2 rounded-xl border-2 transition font-semibold text-center flex items-center justify-center ${cls} ${cell.isJp ? 'font-jp text-2xl sm:text-3xl' : 'text-sm sm:text-base'}">
+                    class="match-cell w-full h-full ${isAudioVocab ? 'sm:h-[82px]' : 'sm:min-h-[56px]'} px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border-2 transition font-semibold text-center flex items-center justify-center ${cls} ${cell.isJp ? 'font-jp text-2xl sm:text-3xl' : 'text-sm sm:text-base'}">
                     ${innerContent}
                   </button>`;
               }).join('')}
@@ -3795,7 +5422,7 @@
         playSfx('correct');
         showVocabFeedback(true, targetItem, null, false);
         if (targetItem && targetItem.w) {
-          speakJapanese(targetItem.w, targetItem.r, document.getElementById('btn-fb-speak'));
+          speakJapanese(targetItem.w, targetItem.r, document.getElementById('btn-fb-speak'), true);
         }
       } else {
         state.pracWrong++;
@@ -5113,8 +6740,9 @@
     function renderAdvancedRadicalQuestion() {
       const q = state.qQueue[state.qIdx];
       state.qAnswered = false;
-      document.getElementById('game-feedback').classList.add('hidden');
+      document.getElementById('game-feedback').classList.add('hidden'); const _qie = document.getElementById('quiz-inline-explain'); if (_qie) _qie.classList.add('hidden');
       document.getElementById('game-progress').textContent = `Câu ${state.qIdx + 1} / ${state.qQueue.length}${q.isRetry ? ' · (Ôn lại câu sai)' : ''}`;
+      updateGameProgressBar();
 
       const boxes = q.kanjiBoxes || [{
         ch: q.kanjiChar,
@@ -5147,10 +6775,10 @@
             ${q.isRetry ? `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Ôn lại</span>` : ''}
           </div>
 
-          <p class="text-xs sm:text-sm font-semibold text-slate-500">Bấm hoặc kéo thả đủ <b>${totalSlots} mảnh ghép</b> theo đúng <b>thứ tự nét viết</b>:</p>
+          <p class="rad-inst-text text-xs sm:text-sm font-semibold text-slate-500">Bấm hoặc kéo thả đủ <b>${totalSlots} mảnh ghép</b> theo đúng <b>thứ tự nét viết</b>:</p>
 
           <!-- Vocab Clue -->
-          <div class="flex flex-col items-center gap-3.5">
+          <div class="rad-clue-stack flex flex-col items-center gap-3.5">
             <div id="rad-vocab-card" class="inline-block bg-washi border border-slate-200 rounded-2xl px-6 py-3.5 transition-all duration-300">
               <div class="text-3xl sm:text-4xl font-bold text-indigoJp leading-relaxed">${maskedHtml}</div>
               <div class="text-xs sm:text-sm text-slate-500 mt-1">${esc(q.exMean)}</div>
@@ -5162,8 +6790,7 @@
             </div>
           </div>
 
-          <!-- Inline Explanation (shown when completed) -->
-          <div id="quiz-inline-explain" class="hidden rounded-2xl border-2 p-4 text-left animate-pop space-y-3"></div>
+
 
           <!-- Interactive Piece Tray -->
           <div id="adv-tray" class="grid ${trayColsCls} gap-2.5 pt-1">
@@ -5271,6 +6898,8 @@
         }
         const helperRow = document.getElementById('adv-helper-row');
         if (helperRow) helperRow.classList.add('hidden');
+        const advTrayEl = document.getElementById('adv-tray');
+        if (advTrayEl && window.innerWidth < 640) advTrayEl.classList.add('hidden');
         document.querySelectorAll('.adv-tray-tile').forEach(b => { b.disabled = true; b.classList.add('pointer-events-none'); });
 
         let requeued = false;
@@ -5299,6 +6928,7 @@
             state.qQueue.push({ ...q, isRetry: true });
             requeued = true;
             document.getElementById('game-progress').textContent = `Câu ${state.qIdx + 1} / ${state.qQueue.length}${q.isRetry ? ' · (Ôn lại câu sai)' : ''}`;
+      updateGameProgressBar();
           }
         }
         updateScoreBar();
@@ -5346,7 +6976,7 @@
         if (info.w) {
           const spkBtn = document.getElementById('btn-quiz-speak');
           if (spkBtn) spkBtn.addEventListener('click', () => speakJapanese(info.w, info.r || '', spkBtn));
-          if (isPerfect) speakJapanese(info.w, info.r || '', spkBtn);
+          if (isPerfect) speakJapanese(info.w, info.r || '', spkBtn, true);
         }
         document.getElementById('btn-next-q').addEventListener('click', advanceQuiz);
         if (isPerfect) startAutoSkipTimer();
@@ -5900,8 +7530,9 @@
         return;
       }
       state.qAnswered = false;
-      document.getElementById('game-feedback').classList.add('hidden');
+      document.getElementById('game-feedback').classList.add('hidden'); const _qie = document.getElementById('quiz-inline-explain'); if (_qie) _qie.classList.add('hidden');
       document.getElementById('game-progress').textContent = `Câu ${state.qIdx + 1} / ${state.qQueue.length}${q.isRetry ? ' · (Ôn lại câu sai)' : ''}`;
+      updateGameProgressBar();
 
       const body = document.getElementById('game-body');
       body.innerHTML = `
@@ -5916,8 +7547,7 @@
           <!-- Prompt area (updates in place when answered!) -->
           <div id="quiz-prompt-box" class="py-1">${q.promptHtml}</div>
 
-          <!-- Inline Explanation right at the prompt position (hidden until answered) -->
-          <div id="quiz-inline-explain" class="hidden rounded-2xl border-2 p-4 text-left animate-pop space-y-3"></div>
+
 
           <div class="${q.isVisualRadical ? 'grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1' : 'grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1'}">
             ${q.isVisualRadical
@@ -5951,7 +7581,7 @@
             speakJapanese(q.autoSpeak.w, q.autoSpeak.r, listenBtn);
           });
         }
-        speakJapanese(q.autoSpeak.w, q.autoSpeak.r, listenBtn);
+        speakJapanese(q.autoSpeak.w, q.autoSpeak.r, listenBtn, true);
       }
     }
 
@@ -5982,6 +7612,10 @@
         const delayMs = isRight ? 0 : 220;
         setTimeout(() => {
           animateRadicalFlyToKanji(q.correctIdx, q.missingPart, q.solvedVocabHtml);
+          if (window.innerWidth < 640) {
+            const optGrid = document.querySelector('#game-body .quiz-opt')?.parentElement;
+            if (optGrid) optGrid.classList.add('hidden');
+          }
         }, delayMs);
       } else if (promptBox && q.solvedPromptHtml) {
         promptBox.innerHTML = q.solvedPromptHtml;
@@ -6014,6 +7648,7 @@
           state.qQueue.push({ ...q, isRetry: true });
           requeued = true;
           document.getElementById('game-progress').textContent = `Câu ${state.qIdx + 1} / ${state.qQueue.length}${q.isRetry ? ' · (Ôn lại câu sai)' : ''}`;
+      updateGameProgressBar();
         }
       }
       updateScoreBar();
@@ -6081,7 +7716,7 @@
         });
       }
       if (isRight && info.w) {
-        speakJapanese(info.w, info.r, quizSpeakBtn);
+        speakJapanese(info.w, info.r, quizSpeakBtn, true);
       }
       document.getElementById('btn-next-q').addEventListener('click', advanceQuiz);
       startAutoSkipTimer();
@@ -6120,7 +7755,10 @@
             ${showNextBtn ? `
               <button id="btn-next-q" class="px-4 py-2 rounded-xl bg-indigoJp hover:bg-indigoSoft text-white text-xs sm:text-sm font-bold transition shadow-sm">
                 ${state.qIdx + 1 < state.qQueue.length ? 'Câu tiếp theo (Enter) →' : 'Xem tổng kết →'}
-              </button>` : ''}
+              </button>` : `
+              <button id="btn-fb-close" type="button" title="Đóng thông báo" aria-label="Đóng thông báo" class="w-8 h-8 rounded-full bg-white/90 hover:bg-slate-100 text-slate-500 hover:text-slate-800 border border-slate-200 flex items-center justify-center transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>`}
           </div>
         </div>
 
@@ -6147,6 +7785,10 @@
       if (nextBtn) {
         nextBtn.addEventListener('click', advanceQuiz);
       }
+      const closeBtn = document.getElementById('btn-fb-close');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', () => fb.classList.add('hidden'));
+      }
     }
 
     function advanceQuiz() {
@@ -6163,7 +7805,9 @@
     function collectRoundReviewData() {
       const rawInfos = state.pracKind === 'match'
         ? (state.matchBoards || []).flat()
-        : (state.qQueue || []).map(q => q.info).filter(Boolean);
+        : state.pracKind === 'flip'
+          ? (state.flipBoards || []).flat()
+          : (state.qQueue || []).map(q => q.info).filter(Boolean);
 
       const missedKeys = new Set(
         (state.pracMissed || []).map(m => (m.info && (m.info.w || m.info.k)) || '').filter(Boolean)
@@ -6222,7 +7866,11 @@
     function showPracticeSummary() {
       clearAutoSkipTimer();
       stopJapaneseSpeech();
+      state.pracActive = false;
+      if (typeof syncMobileViewportLock === "function") syncMobileViewportLock();
       document.getElementById('practice-stage').classList.add('hidden');
+      document.getElementById('game-feedback').classList.add('hidden');
+      const _qieSm = document.getElementById('quiz-inline-explain'); if (_qieSm) _qieSm.classList.add('hidden');
       const sumEl = document.getElementById('practice-summary');
       sumEl.classList.remove('hidden');
 
@@ -6399,7 +8047,235 @@
       });
     });
     document.getElementById('btn-start-radical').addEventListener('click', startRadicalGame);
+
+    // ---- GAME 5: 3x3 MEMORY FLIP CARDS ----
+    function startFlipCardGame() {
+      const { vPool } = getPracticePools();
+      const mode = document.getElementById('flip-mode-select').value || 'flip-read';
+      state.pracKind = 'flip';
+      state.flipMode = mode;
+
+      // Deduplicate vocab pool
+      const unique = [];
+      const seenW = new Set();
+      const seenR = new Set();
+      for (const item of shuffleArr(vPool)) {
+        if (!item || !item.w || seenW.has(item.w)) continue;
+        if ((mode === 'flip-audio' || mode === 'flip-read') && item.r && seenR.has(item.r)) continue;
+        seenW.add(item.w);
+        if (item.r) seenR.add(item.r);
+        unique.push(item);
+      }
+
+      if (unique.length < 4) {
+        showToast('Cần ít nhất 4 từ vựng trong phạm vi đã chọn để chơi Lật thẻ 3×3!');
+        return;
+      }
+
+      const targetCount = Number(document.getElementById('prac-count').value) || 10;
+      const numBoards = Math.max(1, Math.min(Math.floor(unique.length / 4), Math.round(targetCount / 4) || 2));
+      const boards = [];
+      for (let b = 0; b < numBoards; b++) {
+        boards.push(unique.slice(b * 4, b * 4 + 4));
+      }
+
+      state.flipBoards = boards;
+      state.flipBoardIdx = 0;
+
+      const modeTitle = mode === 'flip-read'
+        ? 'Lật thẻ · Từ vựng ↔ Cách đọc'
+        : mode === 'flip-mean'
+          ? 'Lật thẻ · Từ vựng ↔ Nghĩa'
+          : 'Lật thẻ · Audio ↔ Từ vựng';
+      openPracticeStage(modeTitle);
+      initFlipBoard();
+    }
+
+    function initFlipBoard() {
+      const board = state.flipBoards[state.flipBoardIdx];
+      state.flipMatched = new Set();
+      state.flipOpen = [];
+      state.flipLocked = false;
+      document.getElementById('game-feedback').classList.add('hidden');
+      const _qieFl = document.getElementById('quiz-inline-explain');
+      if (_qieFl) _qieFl.classList.add('hidden');
+      document.getElementById('game-progress').textContent = `Bảng ${state.flipBoardIdx + 1} / ${state.flipBoards.length} · Tìm 4 cặp khớp nhau`;
+
+      const mode = state.flipMode;
+      const playable = [];
+      board.forEach((item, idx) => {
+        if (mode === 'flip-audio') {
+          playable.push({ pairId: idx, side: 'a', isAudio: true, text: '', isJp: false, item });
+          playable.push({ pairId: idx, side: 'b', isAudio: false, text: item.w, isJp: true, item });
+        } else if (mode === 'flip-read') {
+          playable.push({ pairId: idx, side: 'a', isAudio: false, text: item.w, isJp: true, item });
+          playable.push({ pairId: idx, side: 'b', isAudio: false, text: item.r, isJp: true, smallJp: true, item });
+        } else {
+          const shortMean = String(item.m || '').split('\n')[0].replace(/^1\.\s*/, '').trim();
+          playable.push({ pairId: idx, side: 'a', isAudio: false, text: item.w, isJp: true, item });
+          playable.push({ pairId: idx, side: 'b', isAudio: false, text: shortMean, isJp: false, item });
+        }
+      });
+
+      const shuffled = shuffleArr(playable);
+      // Insert center emblem at slot 4 (middle of 3x3 grid)
+      const tiles = [
+        ...shuffled.slice(0, 4),
+        { isCenter: true },
+        ...shuffled.slice(4, 8)
+      ];
+      state.flipTiles = tiles;
+      renderFlipBoard();
+      updateGameProgressBar();
+    }
+
+    function renderFlipBoard() {
+      const body = document.getElementById('game-body');
+      const matchedCount = state.flipMatched ? state.flipMatched.size : 0;
+      body.innerHTML = `
+        <div class="w-full space-y-2.5 sm:space-y-3 text-center">
+          <div class="flip-grid">
+            ${state.flipTiles.map((tile, idx) => {
+              if (tile.isCenter) {
+                const cleared = matchedCount === 4;
+                return `
+                  <div class="flip-center-emblem ${cleared ? 'border-emerald-400 bg-emerald-50/80' : ''}">
+                    <div class="font-jp text-xl sm:text-2xl font-black ${cleared ? 'text-emerald-600' : 'text-violet-600'} leading-none">${cleared ? '✨' : '漢'}</div>
+                    <div class="text-[11px] sm:text-xs font-extrabold ${cleared ? 'text-emerald-700' : 'text-violet-700'} mt-1">${matchedCount} / 4 cặp</div>
+                  </div>`;
+              }
+              const isMatched = state.flipMatched.has(tile.pairId);
+              const isFlipped = isMatched || state.flipOpen.includes(idx);
+              let frontHtml = '';
+              if (tile.isAudio) {
+                frontHtml = isMatched
+                  ? `<span class="inline-flex flex-col items-center gap-0.5 text-emerald-700">${SPEAKER_ICON_SVG}<span class="font-jp text-[11px] sm:text-xs font-bold leading-tight">${esc(tile.item.r)}</span></span>`
+                  : `<span class="inline-flex flex-col items-center gap-1 text-violet-700"><span class="scale-110">${SPEAKER_ICON_SVG}</span><span class="text-[10px] font-bold uppercase tracking-wide">Nghe lại</span></span>`;
+              } else if (tile.isJp) {
+                frontHtml = `<span class="font-jp ${tile.smallJp ? 'text-sm sm:text-base' : 'text-lg sm:text-2xl'} font-bold leading-tight break-words">${esc(tile.text)}</span>`;
+              } else {
+                frontHtml = `<span class="text-[11px] sm:text-xs font-bold leading-snug line-clamp-3 break-words">${esc(tile.text)}</span>`;
+              }
+
+              return `
+                <button type="button" data-fi="${idx}" class="flip-tile ${isFlipped ? 'is-flipped' : ''} ${isMatched ? 'is-matched' : ''} active:scale-95 transition-transform" aria-label="Thẻ số ${idx + 1}">
+                  <div class="flip-card-inner">
+                    <div class="flip-card-face flip-card-back">
+                      <span class="font-jp text-xl sm:text-2xl font-black opacity-90">？</span>
+                    </div>
+                    <div class="flip-card-face flip-card-front">
+                      ${frontHtml}
+                    </div>
+                  </div>
+                </button>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      body.querySelectorAll('.flip-tile').forEach(btn => {
+        btn.addEventListener('click', () => handleFlipTileClick(Number(btn.dataset.fi)));
+      });
+    }
+
+    function handleFlipTileClick(idx) {
+      if (state.flipLocked) return;
+      const tile = state.flipTiles[idx];
+      if (!tile || tile.isCenter) return;
+      if (state.flipMatched.has(tile.pairId)) return;
+
+      // If tapping an already-open card: replay audio if audio card, otherwise ignore
+      if (state.flipOpen.includes(idx)) {
+        if (tile.isAudio) speakJapanese(tile.item.w, tile.item.r);
+        return;
+      }
+
+      // Flip this card face-up
+      state.flipOpen.push(idx);
+      const tileEl = document.querySelector(`.flip-tile[data-fi="${idx}"]`);
+      if (tileEl) tileEl.classList.add('is-flipped');
+
+      if (tile.isAudio) {
+        speakJapanese(tile.item.w, tile.item.r);
+      }
+
+      // Only 1 card flipped so far — wait for the 2nd card
+      if (state.flipOpen.length < 2) return;
+
+      // 2 cards flipped — evaluate pair
+      state.flipLocked = true;
+      const [i1, i2] = state.flipOpen;
+      const t1 = state.flipTiles[i1];
+      const t2 = state.flipTiles[i2];
+      const isMatch = t1.pairId === t2.pairId && t1.side !== t2.side;
+
+      if (isMatch) {
+        state.flipMatched.add(t1.pairId);
+        state.flipOpen = [];
+        state.pracCorrect++;
+        state.pracStreak++;
+        state.pracScore += 15 + Math.min(state.pracStreak * 2, 10);
+        updateScoreBar();
+        playSfx('correct');
+        fireConfetti(false);
+
+        // Play Japanese audio of the matched word right alongside the correct chime!
+        if (t1.item && t1.item.w) {
+          speakJapanese(t1.item.w, t1.item.r, null, true);
+        }
+
+        // Show floating vocab info card at bottom
+        showVocabFeedback(true, t1.item, '', false);
+
+        renderFlipBoard();
+        state.flipLocked = false;
+
+        // Check if board cleared (all 4 pairs)
+        if (state.flipMatched.size === 4) {
+          state.flipLocked = true;
+          setTimeout(() => {
+            if (!state.pracActive || state.pracKind !== 'flip') return;
+            if (state.flipBoardIdx + 1 < state.flipBoards.length) {
+              state.flipBoardIdx++;
+              initFlipBoard();
+            } else {
+              showPracticeSummary();
+            }
+          }, 1050);
+        }
+      } else {
+        state.pracWrong++;
+        state.pracStreak = 0;
+        updateScoreBar();
+        playSfx('wrong');
+
+        const el1 = document.querySelector(`.flip-tile[data-fi="${i1}"]`);
+        const el2 = document.querySelector(`.flip-tile[data-fi="${i2}"]`);
+        if (el1) el1.classList.add('is-mismatch', 'animate-shake');
+        if (el2) el2.classList.add('is-mismatch', 'animate-shake');
+
+        setTimeout(() => {
+          if (el1) el1.classList.remove('is-flipped', 'is-mismatch', 'animate-shake');
+          if (el2) el2.classList.remove('is-flipped', 'is-mismatch', 'animate-shake');
+          state.flipOpen = [];
+          state.flipLocked = false;
+        }, 780);
+      }
+    }
+
     document.getElementById('btn-start-listen').addEventListener('click', startListeningGame);
+    document.querySelectorAll('.flip-mode-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('flip-mode-select').value = btn.dataset.flipMode;
+        document.querySelectorAll('.flip-mode-pill').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'flip-mode-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-violet-600 text-white border-violet-600 shadow-2xs'
+            : 'flip-mode-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+        });
+      });
+    });
+    document.getElementById('btn-start-flip').addEventListener('click', startFlipCardGame);
     document.getElementById('btn-exit-game').addEventListener('click', exitPracticeStage);
     document.getElementById('chk-auto-skip').addEventListener('change', (e) => {
       state.autoSkip = e.target.checked;
@@ -6739,11 +8615,933 @@
     document.getElementById('btn-fc-focus').addEventListener('click', () => setFlashcardFocus(true));
     document.getElementById('btn-fc-exit-focus').addEventListener('click', () => setFlashcardFocus(false));
 
+
+    // =================== MOBILE UX CONTROLLER (SCROLL SHRINK + 1-SCREEN LOCK) ===================
+    const catalogControlBarEl = document.getElementById('catalog-control-bar');
+    const fcControlsCardEl = document.getElementById('fc-controls-card');
+    const btnMobExpandControls = document.getElementById('btn-mob-expand-controls');
+    const btnFcMobToggle = document.getElementById('btn-fc-mob-toggle');
+    const btnFcMobFocus = document.getElementById('btn-fc-mob-focus');
+    let mobLastScrollY = window.scrollY || 0;
+    let mobScrollTicking = false;
+    let mobScrollIgnoreUntil = 0;
+    let mobPopoverOpenScrollY = 0;
+
+    function syncMobileViewportLock() {
+      const isMobile = window.innerWidth < 640;
+      const shouldLock = isMobile && (
+        state.activeTab === 'flashcard' ||
+        (state.activeTab === 'practice' && state.pracActive)
+      );
+      document.body.classList.toggle('mobile-screen-lock', shouldLock);
+      if (shouldLock) {
+        window.scrollTo(0, 0);
+        document.body.classList.remove('mob-header-compact');
+        if (catalogControlBarEl) catalogControlBarEl.classList.remove('mob-scrolled', 'mob-filter-popover');
+      } else if (state.activeTab !== 'present') {
+        document.body.classList.remove('mob-header-compact');
+        if (catalogControlBarEl) catalogControlBarEl.classList.remove('mob-scrolled', 'mob-filter-popover');
+      }
+      if (state.activeTab !== 'flashcard' && fcControlsCardEl) {
+        fcControlsCardEl.classList.remove('mob-fc-open');
+      }
+    }
+
+    function updateFlashcardMobileSummary() {
+      const el = document.getElementById('fc-mob-summary');
+      if (!el) return;
+      const typeLabel = state.fcType === 'kanji' ? 'Kanji đơn' : 'Từ vựng';
+      const modeLabel = state.fcMode === 'srs' ? 'Học' : 'Lướt xem';
+      const topicLabel = formatTopicSetLabel(state.fcTopics);
+      el.textContent = `${typeLabel} · ${modeLabel} · ${topicLabel}`;
+    }
+
+    if (btnMobExpandControls && catalogControlBarEl) {
+      btnMobExpandControls.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isShrunk = catalogControlBarEl.classList.contains('mob-scrolled');
+        mobScrollIgnoreUntil = performance.now() + 360;
+        if (isShrunk) {
+          // Toggle floating filter popover with zero layout shift & zero jitter
+          const willOpen = !catalogControlBarEl.classList.contains('mob-filter-popover');
+          catalogControlBarEl.classList.toggle('mob-filter-popover', willOpen);
+          if (willOpen) mobPopoverOpenScrollY = window.scrollY || 0;
+        } else {
+          // At top of page: toggle compact bar cleanly
+          catalogControlBarEl.classList.add('mob-scrolled');
+          catalogControlBarEl.classList.remove('mob-filter-popover');
+        }
+        mobLastScrollY = window.scrollY || 0;
+      });
+
+      // Tap outside floating filter popover closes it cleanly
+      document.addEventListener('click', (e) => {
+        if (!catalogControlBarEl.classList.contains('mob-filter-popover')) return;
+        if (catalogControlBarEl.contains(e.target)) return;
+        catalogControlBarEl.classList.remove('mob-filter-popover');
+      });
+    }
+
+    if (btnFcMobToggle && fcControlsCardEl) {
+      btnFcMobToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fcControlsCardEl.classList.toggle('mob-fc-open');
+      });
+      document.addEventListener('click', (e) => {
+        if (!fcControlsCardEl.classList.contains('mob-fc-open')) return;
+        if (fcControlsCardEl.contains(e.target) || btnFcMobToggle.contains(e.target)) return;
+        fcControlsCardEl.classList.remove('mob-fc-open');
+      });
+    }
+
+    if (btnFcMobFocus) {
+      btnFcMobFocus.addEventListener('click', () => {
+        if (fcControlsCardEl) fcControlsCardEl.classList.remove('mob-fc-open');
+        setFlashcardFocus(true);
+      });
+    }
+
+    window.addEventListener('scroll', () => {
+      if (mobScrollTicking) return;
+      mobScrollTicking = true;
+      requestAnimationFrame(() => {
+        mobScrollTicking = false;
+        const y = window.scrollY || 0;
+        if (window.innerWidth >= 640 || state.activeTab !== 'present' || state.modalOpen) {
+          mobLastScrollY = y;
+          return;
+        }
+        if (performance.now() < mobScrollIgnoreUntil) {
+          mobLastScrollY = y;
+          return;
+        }
+        const searchFocused = document.activeElement && document.activeElement.id === 'search-input';
+        // If floating filter popover is open and user scrolls down, auto-close it smoothly!
+        if (catalogControlBarEl && catalogControlBarEl.classList.contains('mob-filter-popover')) {
+          if (y > mobPopoverOpenScrollY + 18 || y > mobLastScrollY + 12) {
+            catalogControlBarEl.classList.remove('mob-filter-popover');
+          }
+        }
+        if (y <= 24) {
+          document.body.classList.remove('mob-header-compact');
+          if (catalogControlBarEl) catalogControlBarEl.classList.remove('mob-scrolled', 'mob-filter-popover');
+        } else if (y > 64 && y > mobLastScrollY + 8 && !searchFocused) {
+          if (catalogControlBarEl && !catalogControlBarEl.classList.contains('mob-scrolled')) {
+            mobScrollIgnoreUntil = performance.now() + 360;
+            document.body.classList.add('mob-header-compact');
+            catalogControlBarEl.classList.add('mob-scrolled');
+          }
+        }
+        mobLastScrollY = y;
+      });
+    }, { passive: true });
+
+    window.addEventListener('resize', () => {
+      syncMobileViewportLock();
+    });
+
+
+    // =================== INTERACTIVE SPOTLIGHT GUIDED TOUR ===================
+    const tourOverlay = document.getElementById('tour-overlay');
+    const tourBackdrop = document.getElementById('tour-backdrop');
+    const tourSpotlight = document.getElementById('tour-spotlight');
+    const tourCard = document.getElementById('tour-card');
+    const tourStepBadge = document.getElementById('tour-step-badge');
+    const tourTitle = document.getElementById('tour-title');
+    const tourDesc = document.getElementById('tour-desc');
+    const tourPrevBtn = document.getElementById('tour-prev');
+    const tourNextBtn = document.getElementById('tour-next');
+    const tourCloseBtn = document.getElementById('tour-close');
+    const btnAppTour = document.getElementById('btn-app-tour');
+
+    let tourSteps = [];
+    let tourIdx = 0;
+    let tourActive = false;
+
+    function isTouchMobileDevice() {
+      return window.innerWidth < 640 || ('ontouchstart' in window && window.innerWidth < 1024);
+    }
+
+    function getTourStepsForCurrentView() {
+      const mob = isTouchMobileDevice();
+      const act = mob ? 'Chạm' : 'Bấm';
+      const steps = [];
+
+      if (state.activeTab === 'present') {
+        steps.push({
+          sel: '#catalog-control-bar',
+          title: 'Tìm kiếm & Lọc nhanh',
+          desc: mob
+            ? 'Tìm nhanh chữ Hán, âm Hán Việt hoặc nghĩa. Khi kéo xuống thanh này tự thu gọn — chạm nút Lọc để mở bộ lọc bất cứ lúc nào.'
+            : 'Tìm nhanh theo chữ Hán, âm Hán Việt, nghĩa, bộ thủ hoặc từ ví dụ; sắp xếp theo chủ đề, số nét, tần suất JLPT và bật/tắt từ nâng cao.'
+        });
+        steps.push({
+          sel: '#btn-topic-picker',
+          title: 'Chọn hoặc ghép nhiều chủ đề',
+          desc: `${act} vào đây để xem 1 bài riêng lẻ hoặc chọn ghép nhiều bài cùng lúc trong 10 chủ đề N3.`
+        });
+        steps.push({
+          sel: '#kanji-catalog .kanji-card',
+          title: 'Xem chi tiết & thứ tự nét viết',
+          desc: mob
+            ? 'Chạm vào bất kỳ thẻ chữ Hán nào để mở khung học chi tiết gồm thứ tự nét động, âm ON/KUN, bộ thủ, ví dụ có loa đọc và so sánh chữ gần giống.'
+            : 'Bấm vào bất kỳ thẻ chữ Hán nào để mở khung trình chiếu chi tiết (hỗ trợ phím Space để mở dần thông tin và PageUp/PageDown chuyển chữ).'
+        });
+        steps.push({
+          sel: '#btn-app-settings',
+          title: 'Cài đặt âm thanh & giao diện',
+          desc: `${act} vào biểu tượng bánh răng để bật/tắt giọng đọc tiếng Nhật, âm thanh hiệu ứng, pháo giấy khích lệ và chuyển chế độ Sáng/Tối.`
+        });
+        steps.push({
+          sel: mob ? '#mobile-bottom-nav' : '#main-nav',
+          title: 'Chuyển đổi 3 chế độ học',
+          desc: `${act} để chuyển nhanh giữa Lý thuyết, Flashcard và Luyện tập (4 trò chơi ôn Kanji & đề thi thật JLPT N3).`
+        });
+      } else if (state.activeTab === 'flashcard') {
+        steps.push({
+          sel: mob ? '#fc-mob-bar' : '#fc-controls-card',
+          title: 'Chọn bộ thẻ & chế độ học',
+          desc: mob
+            ? 'Chạm nút Bộ lọc để chuyển giữa Flashcard từ vựng / Kanji đơn, chọn Chế độ lướt xem hoặc Chế độ Học (đánh dấu Quên/Nhớ), và chọn bài học.'
+            : 'Chuyển giữa Flashcard từ vựng và Kanji đơn, chọn Chế độ lướt xem hoặc Chế độ Học, lọc chủ đề và trộn thẻ ngẫu nhiên.'
+        });
+        steps.push({
+          sel: '#fc-card',
+          title: 'Mở dần thông tin trên thẻ',
+          desc: mob
+            ? 'Chạm trực tiếp vào thẻ: lần 1 hiện cách đọc & phát âm, lần 2 hiện Hán Việt & nghĩa, lần 3 chuyển thẻ tiếp theo.'
+            : 'Bấm vào thẻ hoặc nhấn phím Space để mở dần từng lớp thông tin: lần 1 hiện cách đọc, lần 2 hiện Hán Việt & nghĩa, lần 3 qua thẻ mới.'
+        });
+        steps.push({
+          sel: '#fc-nav-row',
+          title: 'Điều hướng thẻ nhanh',
+          desc: mob
+            ? 'Chạm Trước / Thẻ sau để lật qua lại, hoặc chạm nút giữa để mở tiếp thông tin của thẻ hiện tại.'
+            : 'Dùng nút Trước / Thẻ sau (hoặc phím mũi tên ← / →) để chuyển thẻ, và phím Space để mở thông tin nhanh.'
+        });
+        steps.push({
+          sel: mob ? '#btn-fc-mob-focus' : '#btn-fc-focus',
+          title: 'Chế độ Tập trung',
+          desc: `${act} vào nút này để ẩn các thanh xung quanh, phóng to thẻ tối đa giúp tập trung ôn tập.`
+        });
+      } else if (state.activeTab === 'practice') {
+        if (state.pracActive) {
+          steps.push({
+            sel: '#practice-stage > div:nth-child(2)',
+            title: 'Thanh điều khiển màn chơi',
+            desc: `${act} Chọn game để quay lại danh sách, bật Tự qua câu nếu muốn tự động chuyển câu sau khi trả lời, và theo dõi chuỗi đúng + điểm số.`
+          });
+          steps.push({
+            sel: '#game-body',
+            title: 'Khu vực làm bài',
+            desc: mob
+              ? 'Chạm chọn đáp án hoặc kéo thả mảnh ghép bộ thủ. Sau khi trả lời, bảng giải thích sẽ nổi gọn ở cạnh dưới mà không làm xô lệch đề bài.'
+              : 'Bấm chọn đáp án hoặc kéo thả mảnh ghép bộ thủ (nhấn Enter sau khi trả lời để sang câu tiếp theo nhanh).'
+          });
+        } else {
+          steps.push({
+            sel: '#practice-lobby > div:first-child',
+            title: 'Tùy chỉnh phạm vi & số câu',
+            desc: `${act} để chọn bài học muốn ôn, số lượng câu mỗi lượt và bật lặp lại câu làm sai để ghi nhớ chắc hơn.`
+          });
+          steps.push({
+            sel: '#practice-lobby .grid',
+            title: '5 chế độ Luyện tập',
+            desc: 'Gồm Nối cột (2 & 3 cột), Trắc nghiệm & đề thi thật JLPT N3, Ghép kết cấu chữ Hán (6 độ khó), Nghe & Chọn từ và Lật thẻ ghi nhớ 3×3.'
+          });
+        }
+      }
+
+      return steps.filter(st => {
+        const el = document.querySelector(st.sel);
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      });
+    }
+
+    function positionTourStep() {
+      if (!tourActive || !tourSteps[tourIdx]) return;
+      const st = tourSteps[tourIdx];
+      const el = document.querySelector(st.sel);
+      if (!el) { closeTour(); return; }
+
+      const rect = el.getBoundingClientRect();
+      const pad = 6;
+      const top = Math.max(4, rect.top - pad);
+      const left = Math.max(4, rect.left - pad);
+      const width = Math.min(window.innerWidth - 8, rect.width + pad * 2);
+      const height = Math.min(window.innerHeight - 8, rect.height + pad * 2);
+
+      tourSpotlight.style.top = `${top}px`;
+      tourSpotlight.style.left = `${left}px`;
+      tourSpotlight.style.width = `${width}px`;
+      tourSpotlight.style.height = `${height}px`;
+
+      tourStepBadge.textContent = `Bước ${tourIdx + 1} / ${tourSteps.length}`;
+      tourTitle.textContent = st.title;
+      tourDesc.textContent = st.desc;
+      tourPrevBtn.classList.toggle('invisible', tourIdx === 0);
+      tourNextBtn.textContent = tourIdx === tourSteps.length - 1 ? 'Đã hiểu!' : 'Tiếp theo →';
+
+      requestAnimationFrame(() => {
+        const cardRect = tourCard.getBoundingClientRect();
+        const cardW = cardRect.width || Math.min(window.innerWidth - 24, 350);
+        const cardH = cardRect.height || 170;
+        const spaceBelow = window.innerHeight - (top + height);
+        const spaceAbove = top;
+        let cardTop;
+        if (spaceBelow >= cardH + 16) {
+          cardTop = top + height + 12;
+        } else if (spaceAbove >= cardH + 16) {
+          cardTop = top - cardH - 12;
+        } else {
+          cardTop = Math.max(12, Math.min(window.innerHeight - cardH - 12, (window.innerHeight - cardH) / 2));
+        }
+        let cardLeft = left + width / 2 - cardW / 2;
+        cardLeft = Math.max(12, Math.min(window.innerWidth - cardW - 12, cardLeft));
+        tourCard.style.top = `${cardTop}px`;
+        tourCard.style.left = `${cardLeft}px`;
+      });
+    }
+
+    function openTour() {
+      if (catalogControlBarEl) catalogControlBarEl.classList.remove('mob-filter-popover');
+      if (fcControlsCardEl) fcControlsCardEl.classList.remove('mob-fc-open');
+      tourSteps = getTourStepsForCurrentView();
+      if (!tourSteps.length) return;
+      tourIdx = 0;
+      tourActive = true;
+      tourOverlay.classList.remove('hidden');
+      const firstEl = document.querySelector(tourSteps[0].sel);
+      if (firstEl && !document.body.classList.contains('mobile-screen-lock')) {
+        firstEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(positionTourStep, 220);
+      } else {
+        positionTourStep();
+      }
+    }
+
+    function closeTour() {
+      tourActive = false;
+      tourOverlay.classList.add('hidden');
+    }
+
+    function goTourStep(nextIdx) {
+      if (nextIdx < 0) return;
+      if (nextIdx >= tourSteps.length) { closeTour(); return; }
+      tourIdx = nextIdx;
+      const el = document.querySelector(tourSteps[tourIdx].sel);
+      if (el && !document.body.classList.contains('mobile-screen-lock')) {
+        const r = el.getBoundingClientRect();
+        if (r.top < 60 || r.bottom > window.innerHeight - 60) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(positionTourStep, 260);
+          return;
+        }
+      }
+      positionTourStep();
+    }
+
+    if (btnAppTour) btnAppTour.addEventListener('click', openTour);
+    if (tourCloseBtn) tourCloseBtn.addEventListener('click', closeTour);
+    if (tourBackdrop) tourBackdrop.addEventListener('click', closeTour);
+    if (tourPrevBtn) tourPrevBtn.addEventListener('click', () => goTourStep(tourIdx - 1));
+    if (tourNextBtn) tourNextBtn.addEventListener('click', () => goTourStep(tourIdx + 1));
+    window.addEventListener('resize', () => { if (tourActive) positionTourStep(); });
+    document.addEventListener('keydown', (e) => {
+      if (!tourActive) return;
+      if (e.key === 'Escape') { e.preventDefault(); closeTour(); }
+      else if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); goTourStep(tourIdx + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); goTourStep(tourIdx - 1); }
+    });
+
+
+    // =================== VISUAL MATCHING MODE PICKER ===================
+    const MATCH_MODES_META = [
+      {
+        value: 'vocab-read',
+        title: '1. Từ vựng ↔ Cách đọc',
+        cols: [
+          { text: '出身', jp: true },
+          { text: 'しゅっしん', jp: true, smallJp: true }
+        ]
+      },
+      {
+        value: 'vocab-mean',
+        title: '2. Từ vựng ↔ Nghĩa',
+        cols: [
+          { text: '止まる', jp: true },
+          { text: 'Dừng lại' }
+        ]
+      },
+      {
+        value: 'triple',
+        title: '3. Từ vựng ↔ Đọc ↔ Nghĩa',
+        cols: [
+          { text: '出身', jp: true, smallJp: true },
+          { text: 'しゅっしん', jp: true, tinyJp: true },
+          { text: 'Xuất thân', small: true }
+        ]
+      },
+      {
+        value: 'audio-vocab',
+        title: '4. Audio ↔ Từ vựng',
+        cols: [
+          { audio: true },
+          { text: '出身', jp: true }
+        ]
+      },
+      {
+        value: 'kanji-hv',
+        title: '5. Kanji ↔ Âm Hán Việt',
+        cols: [
+          { text: '身', jp: true },
+          { text: 'THÂN', bold: true }
+        ]
+      },
+      {
+        value: 'kanji-mean',
+        title: '6. Kanji ↔ Nghĩa',
+        cols: [
+          { text: '止', jp: true },
+          { text: 'Dừng lại' }
+        ]
+      }
+    ];
+
+    const matchModeInput = document.getElementById('match-mode-select');
+    const matchModeLabelEl = document.getElementById('match-mode-current-label');
+    const matchModeModal = document.getElementById('match-mode-modal');
+    const matchModeGrid = document.getElementById('match-mode-grid');
+    const btnMatchModePicker = document.getElementById('btn-match-mode-picker');
+    const btnCloseMatchModal = document.getElementById('btn-close-match-modal');
+
+    function renderMatchModeModal() {
+      if (!matchModeGrid || !matchModeInput) return;
+      const cur = matchModeInput.value;
+      matchModeGrid.innerHTML = MATCH_MODES_META.map(m => {
+        const active = m.value === cur;
+        const gridCols = m.cols.length === 3 ? 'grid-cols-3' : 'grid-cols-2';
+        return `
+          <button type="button" data-match-val="${m.value}"
+            class="match-mode-card text-left rounded-2xl border-2 p-3 transition active:scale-[0.98] space-y-2 ${
+              active
+                ? 'bg-indigo-50/70 border-indigoJp shadow-sm'
+                : 'bg-white border-slate-200/90 hover:border-indigoJp/45 hover:bg-slate-50/60'
+            }">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-[13px] font-extrabold ${active ? 'text-indigoJp' : 'text-slate-800'}">${m.title}</span>
+              ${active ? '<span class="shrink-0 w-5 h-5 rounded-full bg-indigoJp text-white flex items-center justify-center text-[11px] font-bold">✓</span>' : ''}
+            </div>
+            <div class="grid ${gridCols} gap-1.5">
+              ${m.cols.map(c => {
+                const content = c.audio
+                  ? `<span class="inline-flex items-center justify-center text-indigoJp">${SPEAKER_ICON_SVG}</span>`
+                  : `<span class="${c.jp ? (c.tinyJp ? 'font-jp text-xs font-bold' : c.smallJp ? 'font-jp text-sm sm:text-base font-bold' : 'font-jp text-lg sm:text-xl font-bold') : (c.small ? 'text-[11px] sm:text-xs font-semibold' : c.bold ? 'text-xs sm:text-sm font-extrabold tracking-wide text-vermilion' : 'text-xs sm:text-sm font-semibold')} truncate">${c.text}</span>`;
+                return `<div class="h-10 px-2 rounded-xl border ${active ? 'border-indigoJp/25 bg-white' : 'border-slate-200 bg-washi'} flex items-center justify-center text-center text-slate-800">${content}</div>`;
+              }).join('')}
+            </div>
+          </button>`;
+      }).join('');
+
+      matchModeGrid.querySelectorAll('.match-mode-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.matchVal;
+          const meta = MATCH_MODES_META.find(x => x.value === val);
+          if (matchModeInput) matchModeInput.value = val;
+          if (matchModeLabelEl && meta) matchModeLabelEl.textContent = meta.title;
+          closeMatchModeModal();
+        });
+      });
+    }
+
+    function openMatchModeModal() {
+      if (!matchModeModal) return;
+      renderMatchModeModal();
+      matchModeModal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeMatchModeModal() {
+      if (!matchModeModal) return;
+      matchModeModal.classList.add('hidden');
+    }
+
+    if (btnMatchModePicker) btnMatchModePicker.addEventListener('click', openMatchModeModal);
+    if (btnCloseMatchModal) btnCloseMatchModal.addEventListener('click', closeMatchModeModal);
+    if (matchModeModal) {
+      matchModeModal.addEventListener('click', (e) => {
+        if (e.target === matchModeModal) closeMatchModeModal();
+      });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && matchModeModal && !matchModeModal.classList.contains('hidden')) {
+        closeMatchModeModal();
+      }
+    });
+
+
+    // =================== KANJI MODAL EXPAND & MOBILE STICKY SUMMARY ===================
+    const kanjiModalEl = document.getElementById('kanji-modal');
+    const compareModalEl = document.getElementById('compare-modal');
+    const btnModalExpand = document.getElementById('btn-modal-expand');
+    const btnCompareExpand = document.getElementById('btn-compare-expand');
+    const modalStageEl = document.getElementById('modal-stage');
+    let modalExpanded = false;
+
+    function setKanjiModalExpanded(on) {
+      modalExpanded = !!on;
+      if (kanjiModalEl) kanjiModalEl.classList.toggle('modal-expanded', modalExpanded);
+      if (compareModalEl) compareModalEl.classList.toggle('modal-expanded', modalExpanded);
+      const iconName = modalExpanded ? 'minimize-2' : 'maximize-2';
+      const titleTxt = modalExpanded ? 'Thu nhỏ khung lại' : 'Phóng to toàn màn hình';
+      if (btnModalExpand) {
+        btnModalExpand.title = titleTxt;
+        btnModalExpand.setAttribute('aria-label', titleTxt);
+        btnModalExpand.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4"></i>`;
+        btnModalExpand.classList.toggle('bg-indigoJp', modalExpanded);
+        btnModalExpand.classList.toggle('text-white', modalExpanded);
+        btnModalExpand.classList.toggle('bg-slate-100', !modalExpanded);
+        btnModalExpand.classList.toggle('text-slate-600', !modalExpanded);
+      }
+      if (btnCompareExpand) {
+        btnCompareExpand.title = titleTxt;
+        btnCompareExpand.setAttribute('aria-label', titleTxt);
+        btnCompareExpand.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4"></i>`;
+      }
+      lucide.createIcons();
+    }
+
+    if (btnModalExpand) {
+      btnModalExpand.addEventListener('click', () => setKanjiModalExpanded(!modalExpanded));
+    }
+    if (btnCompareExpand) {
+      btnCompareExpand.addEventListener('click', () => setKanjiModalExpanded(!modalExpanded));
+    }
+
+    const modalMobCompactDock = document.getElementById('modal-mob-compact-dock');
+    let mobDockVisible = false;
+    let modalScrollTicking = false;
+
+    function setMobDockVisible(show) {
+      if (window.innerWidth >= 640) show = false;
+      if (mobDockVisible === show) return;
+      mobDockVisible = show;
+      if (modalMobCompactDock) modalMobCompactDock.classList.toggle('is-visible', show);
+      if (show) {
+        if (typeof clearStrokeTimers === 'function') clearStrokeTimers();
+      } else if (state.modalOpen && !state.modalClosing) {
+        const curItem = state.filteredKanji[state.modalIndex];
+        if (curItem && typeof renderKanjiHeroBox === 'function') {
+          renderKanjiHeroBox(curItem.k, true);
+        }
+      }
+    }
+
+    function updateModalMobileSticky(item, resetScroll) {
+      const kEl = document.getElementById('mob-dock-kanji');
+      const hvEl = document.getElementById('mob-dock-hv');
+      const stEl = document.getElementById('mob-dock-strokes');
+      const rdEl = document.getElementById('mob-dock-readings');
+      if (kEl) kEl.textContent = item.k || '';
+      if (hvEl) hvEl.textContent = item.hv || '';
+      if (stEl) stEl.textContent = `${item.st || 0} nét`;
+      if (rdEl) {
+        const onList = (item.on || []).filter(r => state.showGray || !r.g).map(r => r.t);
+        const kunList = (item.kun || []).filter(r => state.showGray || !r.g).map(r => r.t);
+        const parts = [];
+        if (onList.length) parts.push(`<span class="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-indigo-50 text-indigoJp font-jp font-bold border border-indigo-200/80"><b class="font-sans text-[9px] text-indigoJp/80">ON</b>${esc(onList.join('・'))}</span>`);
+        if (kunList.length) parts.push(`<span class="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-50 text-vermilion font-jp font-bold border border-rose-200/80"><b class="font-sans text-[9px] text-vermilion/80">KUN</b>${esc(kunList.join('・'))}</span>`);
+        rdEl.innerHTML = parts.join('');
+      }
+      if (resetScroll) {
+        mobDockVisible = false;
+        if (modalMobCompactDock) modalMobCompactDock.classList.remove('is-visible');
+        if (modalStageEl) modalStageEl.scrollTop = 0;
+      }
+    }
+
+    if (modalStageEl && modalMobCompactDock) {
+      modalStageEl.addEventListener('scroll', () => {
+        if (modalScrollTicking) return;
+        modalScrollTicking = true;
+        requestAnimationFrame(() => {
+          modalScrollTicking = false;
+          if (window.innerWidth >= 640) {
+            setMobDockVisible(false);
+            return;
+          }
+          const leftEl = document.getElementById('modal-left');
+          const showAt = leftEl ? Math.max(160, leftEl.offsetHeight - 50) : 280;
+          const hideAt = Math.max(80, showAt - 36);
+          const y = modalStageEl.scrollTop;
+          if (!mobDockVisible && y >= showAt) setMobDockVisible(true);
+          else if (mobDockVisible && y <= hideAt) setMobDockVisible(false);
+        });
+      }, { passive: true });
+
+      modalMobCompactDock.addEventListener('click', () => {
+        modalStageEl.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    // =================== KANJI MODAL HORIZONTAL DRAG / SWIPE + PRESENTATION WHEEL ===================
+    (function setupKanjiModalSwipeAndWheel() {
+      const modalEl = document.getElementById('kanji-modal');
+      const stage = document.getElementById('modal-stage');
+      if (!stage) return;
+      const getInner = () => stage.firstElementChild;
+      let isTransitioning = false;
+
+      function canStep(delta) {
+        if (delta > 0) return state.modalIndex < state.filteredKanji.length - 1;
+        if (delta < 0) return state.modalIndex > 0;
+        return false;
+      }
+
+      function springReset() {
+        const inner = getInner();
+        if (!inner) return;
+        inner.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease';
+        inner.style.transform = 'translate3d(0, 0, 0)';
+        inner.style.opacity = '1';
+        setTimeout(() => {
+          if (inner) {
+            inner.style.transition = '';
+            inner.style.transform = '';
+            inner.style.opacity = '';
+          }
+        }, 250);
+      }
+
+      function stepKanjiWithSlide(delta) {
+        if (isTransitioning) return;
+        if (!canStep(delta)) { springReset(); return; }
+        isTransitioning = true;
+        const inner = getInner();
+        const exitX = delta > 0 ? -120 : 120;
+
+        const performSwap = () => {
+          state.modalIndex += delta;
+          resetReveals();
+          renderModal();
+          const nextInner = getInner();
+          if (!nextInner) { isTransitioning = false; return; }
+          const enterX = delta > 0 ? 96 : -96;
+          nextInner.style.transition = 'none';
+          nextInner.style.opacity = '0';
+          nextInner.style.transform = `translate3d(${enterX}px, 0, 0)`;
+          nextInner.getBoundingClientRect();
+          requestAnimationFrame(() => {
+            nextInner.style.transition = 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease-out';
+            nextInner.style.opacity = '1';
+            nextInner.style.transform = 'translate3d(0, 0, 0)';
+            setTimeout(() => {
+              nextInner.style.transition = '';
+              nextInner.style.opacity = '';
+              nextInner.style.transform = '';
+              isTransitioning = false;
+            }, 260);
+          });
+        };
+
+        if (inner) {
+          inner.style.transition = 'transform 0.12s cubic-bezier(0.4, 0, 1, 1), opacity 0.11s ease-in';
+          inner.style.transform = `translate3d(${exitX}px, 0, 0)`;
+          inner.style.opacity = '0';
+          setTimeout(performSwap, 115);
+        } else {
+          performSwap();
+        }
+      }
+
+      function applyDragVisual(dx) {
+        const inner = getInner();
+        if (!inner) return;
+        const delta = dx < 0 ? 1 : -1;
+        const allowed = canStep(delta);
+        const offset = allowed
+          ? Math.max(-240, Math.min(240, dx * 0.78))
+          : Math.max(-36, Math.min(36, dx * 0.18));
+        const fade = allowed ? Math.max(0.68, 1 - Math.abs(offset) / 520) : 1;
+        inner.style.transition = 'none';
+        inner.style.transform = `translate3d(${offset}px, 0, 0)`;
+        inner.style.opacity = String(fade);
+      }
+
+      function isBlockedTarget(target) {
+        return Boolean(target && target.closest && target.closest('button, input, label, select, a, #modal-topic-strip, #mob-dock-readings'));
+      }
+
+      // 1) Touch swipe (mobile & tablet)
+      let tStartX = 0, tStartY = 0, tLastDx = 0, tLastX = 0, tLastT = 0, tVx = 0, tAxis = null;
+      stage.addEventListener('touchstart', (e) => {
+        if (isTransitioning || !state.modalOpen || state.modalClosing || state.compareOpen) return;
+        if (e.touches.length !== 1 || isBlockedTarget(e.target)) return;
+        tStartX = tLastX = e.touches[0].clientX;
+        tStartY = e.touches[0].clientY;
+        tLastT = performance.now();
+        tLastDx = 0;
+        tVx = 0;
+        tAxis = null;
+      }, { passive: true });
+
+      stage.addEventListener('touchmove', (e) => {
+        if (!state.modalOpen || state.modalClosing || state.compareOpen || e.touches.length !== 1) return;
+        if (tAxis === 'y') return;
+        const cx = e.touches[0].clientX;
+        const cy = e.touches[0].clientY;
+        const dx = cx - tStartX;
+        const dy = cy - tStartY;
+        if (!tAxis) {
+          if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+          if (Math.abs(dx) > Math.abs(dy) * 1.35) {
+            tAxis = 'x';
+          } else {
+            tAxis = 'y';
+            return;
+          }
+        }
+        if (tAxis === 'x') {
+          e.preventDefault();
+          const now = performance.now();
+          const dt = Math.max(8, now - tLastT);
+          tVx = tVx * 0.4 + ((cx - tLastX) / dt) * 0.6;
+          tLastX = cx;
+          tLastT = now;
+          tLastDx = dx;
+          applyDragVisual(dx);
+        }
+      }, { passive: false });
+
+      function endTouch() {
+        if (tAxis !== 'x') { tAxis = null; return; }
+        const dx = tLastDx;
+        const vx = tVx;
+        tAxis = null;
+        tLastDx = 0;
+        tVx = 0;
+        if (Math.abs(dx) >= 56 || (Math.abs(dx) >= 24 && Math.abs(vx) >= 0.4)) {
+          stepKanjiWithSlide(dx < 0 ? 1 : -1);
+        } else {
+          springReset();
+        }
+      }
+      stage.addEventListener('touchend', endTouch, { passive: true });
+      stage.addEventListener('touchcancel', endTouch, { passive: true });
+
+      // 2) Mouse drag (desktop) - smooth 1:1 follow + velocity flick
+      let mActive = false, mDragging = false, mStartX = 0, mStartY = 0, mLastDx = 0, mLastX = 0, mLastT = 0, mVx = 0;
+      stage.addEventListener('mousedown', (e) => {
+        if (isTransitioning || e.button !== 0 || !state.modalOpen || state.modalClosing || state.compareOpen) return;
+        if (isBlockedTarget(e.target)) return;
+        mActive = true;
+        mDragging = false;
+        mStartX = mLastX = e.clientX;
+        mStartY = e.clientY;
+        mLastT = performance.now();
+        mLastDx = 0;
+        mVx = 0;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!mActive) return;
+        const cx = e.clientX;
+        const cy = e.clientY;
+        const dx = cx - mStartX;
+        const dy = cy - mStartY;
+        if (!mDragging) {
+          if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+          if (Math.abs(dx) > Math.abs(dy) * 1.4) {
+            mDragging = true;
+            stage.classList.add('modal-stage-dragging');
+            const sel = window.getSelection && window.getSelection();
+            if (sel && sel.removeAllRanges) sel.removeAllRanges();
+          } else {
+            mActive = false;
+            return;
+          }
+        }
+        if (mDragging) {
+          const now = performance.now();
+          const dt = Math.max(8, now - mLastT);
+          mVx = mVx * 0.4 + ((cx - mLastX) / dt) * 0.6;
+          mLastX = cx;
+          mLastT = now;
+          mLastDx = dx;
+          applyDragVisual(dx);
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!mActive) return;
+        mActive = false;
+        if (!mDragging) return;
+        mDragging = false;
+        stage.classList.remove('modal-stage-dragging');
+        window._suppressModalStageClick = true;
+        setTimeout(() => { window._suppressModalStageClick = false; }, 80);
+        const dx = mLastDx;
+        const vx = mVx;
+        mLastDx = 0;
+        mVx = 0;
+        if (Math.abs(dx) >= 65 || (Math.abs(dx) >= 28 && Math.abs(vx) >= 0.42)) {
+          stepKanjiWithSlide(dx < 0 ? 1 : -1);
+        } else {
+          springReset();
+        }
+      });
+
+      // 3) Mouse wheel stepping between presentation effects when Presentation Mode is ON
+      let wheelAccum = 0;
+      let lastWheelStepAt = 0;
+      let wheelResetTimer = null;
+      if (modalEl) {
+        modalEl.addEventListener('wheel', (e) => {
+          if (!state.modalOpen || !state.presentMode || state.compareOpen || state.modalClosing) return;
+          const orderModal = document.getElementById('order-modal');
+          if (orderModal && !orderModal.classList.contains('hidden')) return;
+          if (e.target && e.target.closest && e.target.closest('#modal-topic-strip')) return;
+          // Ignore predominantly horizontal trackpad scrolls
+          if (Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.4 && Math.abs(e.deltaX) > 10) return;
+          if (Math.abs(e.deltaY) < 4) return;
+
+          e.preventDefault();
+          const now = performance.now();
+          if (wheelResetTimer) clearTimeout(wheelResetTimer);
+          wheelResetTimer = setTimeout(() => { wheelAccum = 0; }, 180);
+
+          // Reset accumulator immediately if user reversed scroll direction
+          if ((wheelAccum > 0 && e.deltaY < 0) || (wheelAccum < 0 && e.deltaY > 0)) {
+            wheelAccum = 0;
+          }
+          wheelAccum += e.deltaY;
+
+          if (Math.abs(wheelAccum) >= 24 && (now - lastWheelStepAt) >= 135) {
+            const dir = wheelAccum > 0 ? 1 : -1;
+            wheelAccum = 0;
+            lastWheelStepAt = now;
+            stepPresent(dir);
+          }
+        }, { passive: false });
+      }
+    })();
+
+    // =================== APP SETTINGS (AUDIO, SFX, CONFETTI, DARK MODE) ===================
+    const DEFAULT_APP_SETTINGS = { audio: true, sfx: true, confetti: true, theme: 'light' };
+    window.appSettings = Object.assign({}, DEFAULT_APP_SETTINGS, loadLS('kanji_n3_app_settings', {}) || {});
+
+    function saveAppSettings() {
+      saveLS('kanji_n3_app_settings', window.appSettings);
+    }
+
+    function applyAppTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.classList.toggle('dark-theme', isDark);
+      const btnLight = document.getElementById('btn-theme-light');
+      const btnDark = document.getElementById('btn-theme-dark');
+      if (btnLight && btnDark) {
+        if (isDark) {
+          btnDark.classList.add('bg-indigoJp', 'text-white', 'shadow-xs');
+          btnDark.classList.remove('text-slate-600');
+          btnLight.classList.remove('bg-white', 'text-indigoJp', 'shadow-xs');
+          btnLight.classList.add('text-slate-400');
+        } else {
+          btnLight.classList.add('bg-white', 'text-indigoJp', 'shadow-xs');
+          btnLight.classList.remove('text-slate-400');
+          btnDark.classList.remove('bg-indigoJp', 'text-white', 'shadow-xs');
+          btnDark.classList.add('text-slate-600');
+        }
+      }
+    }
+
+    (function initAppSettingsUI() {
+      const btnSettings = document.getElementById('btn-app-settings');
+      const modal = document.getElementById('settings-modal');
+      const btnClose = document.getElementById('settings-close');
+      const audioChk = document.getElementById('set-audio-toggle');
+      const sfxChk = document.getElementById('set-sfx-toggle');
+      const confChk = document.getElementById('set-confetti-toggle');
+      const btnLight = document.getElementById('btn-theme-light');
+      const btnDark = document.getElementById('btn-theme-dark');
+
+      function syncInputs() {
+        if (audioChk) audioChk.checked = window.appSettings.audio !== false;
+        if (sfxChk) sfxChk.checked = window.appSettings.sfx !== false;
+        if (confChk) confChk.checked = window.appSettings.confetti !== false;
+        applyAppTheme(window.appSettings.theme || 'light');
+      }
+
+      function openSettings() {
+        if (!modal) return;
+        syncInputs();
+        modal.classList.remove('hidden');
+        lucide.createIcons();
+      }
+
+      function closeSettings() {
+        if (!modal) return;
+        modal.classList.add('hidden');
+      }
+
+      if (btnSettings) btnSettings.addEventListener('click', openSettings);
+      if (btnClose) btnClose.addEventListener('click', closeSettings);
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeSettings();
+        });
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+          closeSettings();
+        }
+      });
+
+      if (audioChk) {
+        audioChk.addEventListener('change', () => {
+          window.appSettings.audio = audioChk.checked;
+          if (!audioChk.checked && typeof stopJapaneseSpeech === 'function') stopJapaneseSpeech();
+          saveAppSettings();
+        });
+      }
+      if (sfxChk) {
+        sfxChk.addEventListener('change', () => {
+          window.appSettings.sfx = sfxChk.checked;
+          saveAppSettings();
+          if (sfxChk.checked && typeof playSfx === 'function') playSfx('correct');
+        });
+      }
+      if (confChk) {
+        confChk.addEventListener('change', () => {
+          window.appSettings.confetti = confChk.checked;
+          saveAppSettings();
+        });
+      }
+      if (btnLight) {
+        btnLight.addEventListener('click', () => {
+          window.appSettings.theme = 'light';
+          applyAppTheme('light');
+          saveAppSettings();
+        });
+      }
+      if (btnDark) {
+        btnDark.addEventListener('click', () => {
+          window.appSettings.theme = 'dark';
+          applyAppTheme('dark');
+          saveAppSettings();
+        });
+      }
+
+      syncInputs();
+    })();
+
     // =================== INIT ===================
     initTopicDropdowns();
     renderTopicPills();
     renderCatalog();
     applyUrlParams();
+    syncMobileViewportLock();
     lucide.createIcons();
     syncFromGoogleSheet();
   </script>
