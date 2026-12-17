@@ -2523,6 +2523,17 @@
               <option value="Nên biết">Nên biết</option>
               <option value="N2">Mở rộng N2</option>
             </select>
+            <div id="vfc-stt-wrap" class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1 text-xs sm:text-sm">
+              <span class="font-bold text-slate-500 whitespace-nowrap">STT</span>
+              <input id="vfc-stt-from" type="number" min="1" max="999" inputmode="numeric" placeholder="1" aria-label="Từ STT"
+                class="w-14 px-1.5 py-0.5 rounded-lg bg-white border border-slate-200 text-center font-bold text-indigoJp focus:outline-none focus:border-indigoJp" />
+              <span class="text-slate-400 font-bold">–</span>
+              <input id="vfc-stt-to" type="number" min="1" max="999" inputmode="numeric" placeholder="470" aria-label="Đến STT"
+                class="w-14 px-1.5 py-0.5 rounded-lg bg-white border border-slate-200 text-center font-bold text-indigoJp focus:outline-none focus:border-indigoJp" />
+              <button id="btn-vfc-stt-clear" type="button" title="Xóa khoảng STT" aria-label="Xóa khoảng STT" class="hidden p-0.5 text-slate-400 hover:text-vermilion transition">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
             <button id="btn-vfc-shuffle" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
               <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
               <span>Trộn thẻ</span>
@@ -10370,6 +10381,8 @@
       fcMode: 'view',
       fcPos: 'all',
       fcFreq: 'all',
+      fcSttFrom: null,
+      fcSttTo: null,
       fcDeck: [],
       fcIdx: 0,
       fcStep: 0,
@@ -11278,9 +11291,18 @@
 
     // ---- VOCAB TAB 2: FLASHCARD ----
     function buildVocabFlashcardDeck(shuffle = false) {
+      const fVal = vState.fcSttFrom;
+      const tVal = vState.fcSttTo;
+      const hasFrom = Number.isFinite(fVal) && fVal > 0;
+      const hasTo = Number.isFinite(tVal) && tVal > 0;
+      const lo = (hasFrom && hasTo) ? Math.min(fVal, tVal) : (hasFrom ? fVal : null);
+      const hi = (hasFrom && hasTo) ? Math.max(fVal, tVal) : (hasTo ? tVal : null);
+
       let pool = VOCAB_ITEMS.filter(it => {
         if (vState.fcPos !== 'all' && it.p !== vState.fcPos) return false;
         if (!matchesVocabFreq(it, vState.fcFreq)) return false;
+        if (lo !== null && it.id < lo) return false;
+        if (hi !== null && it.id > hi) return false;
         return true;
       });
       if (shuffle) pool = shuffleArr(pool);
@@ -11292,7 +11314,8 @@
       if (sumEl) {
         const mTxt = vState.fcMode === 'srs' ? 'Học' : 'Lướt xem';
         const pTxt = vState.fcPos === 'all' ? `Tất cả ${VOCAB_POS_LIST.length} từ loại` : vState.fcPos;
-        sumEl.textContent = `${mTxt} · ${pTxt}`;
+        const sttTxt = (lo !== null || hi !== null) ? ` · STT ${lo ?? 1}–${hi ?? VOCAB_ITEMS.length}` : '';
+        sumEl.textContent = `${mTxt} · ${pTxt}${sttTxt}`;
       }
       renderVocabFlashcard();
     }
@@ -11330,6 +11353,7 @@
 
       body.innerHTML = `
         <div class="flex items-center justify-center gap-1.5 flex-wrap">
+          <span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigoJp border border-indigo-200/70 text-[11px] font-extrabold">#${it.id}</span>
           <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-500 text-[11px] font-bold">${esc(it.p)}</span>
           ${renderFreqBadge(it.f)}
         </div>
@@ -12325,6 +12349,26 @@
       if (vfcPos) vfcPos.addEventListener('change', () => { vState.fcPos = vfcPos.value; buildVocabFlashcardDeck(false); });
       const vfcFreq = document.getElementById('vfc-freq-select');
       if (vfcFreq) vfcFreq.addEventListener('change', () => { vState.fcFreq = vfcFreq.value; buildVocabFlashcardDeck(false); });
+      const vfcSttFrom = document.getElementById('vfc-stt-from');
+      const vfcSttTo = document.getElementById('vfc-stt-to');
+      const vfcSttClear = document.getElementById('btn-vfc-stt-clear');
+      const onSttRangeChange = () => {
+        const fNum = vfcSttFrom && vfcSttFrom.value.trim() !== '' ? Number(vfcSttFrom.value) : null;
+        const tNum = vfcSttTo && vfcSttTo.value.trim() !== '' ? Number(vfcSttTo.value) : null;
+        vState.fcSttFrom = Number.isFinite(fNum) && fNum > 0 ? fNum : null;
+        vState.fcSttTo = Number.isFinite(tNum) && tNum > 0 ? tNum : null;
+        if (vfcSttClear) vfcSttClear.classList.toggle('hidden', vState.fcSttFrom === null && vState.fcSttTo === null);
+        buildVocabFlashcardDeck(false);
+      };
+      if (vfcSttFrom) vfcSttFrom.addEventListener('input', onSttRangeChange);
+      if (vfcSttTo) vfcSttTo.addEventListener('input', onSttRangeChange);
+      if (vfcSttClear) {
+        vfcSttClear.addEventListener('click', () => {
+          if (vfcSttFrom) vfcSttFrom.value = '';
+          if (vfcSttTo) vfcSttTo.value = '';
+          onSttRangeChange();
+        });
+      }
       const vfcShuf = document.getElementById('btn-vfc-shuffle');
       if (vfcShuf) vfcShuf.addEventListener('click', () => buildVocabFlashcardDeck(true));
       const vfcMobShuf = document.getElementById('btn-vfc-mob-shuffle');
